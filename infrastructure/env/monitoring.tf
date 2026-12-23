@@ -72,7 +72,6 @@ resource "google_monitoring_uptime_check_config" "health" {
     path           = "/health"
     port           = 443
     use_ssl        = true
-    validate_ssl   = true
     request_method = "GET"
 
     accepted_response_status_codes {
