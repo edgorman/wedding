@@ -36,6 +36,8 @@ func main() {
 func run(ctx context.Context) error {
 	environment := envOr("ENVIRONMENT", "development")
 	port := envOr("PORT", "8080")
+	// Set on promotion, because a release can ship an image built from the commit before its own.
+	commit := envOr("COMMIT_SHA", commit)
 
 	database := os.Getenv("FIRESTORE_DATABASE")
 	if database == "" {
