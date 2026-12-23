@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Wedding API
+  description: |
+    The contract the backend serves and the frontend calls (docs/decisions/0002-api-contract.md).
+  version: 1.0.0
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness and build information, for the GCP uptime check.
+      description: The uptime check matches the literal `"status":"ok"`.
+      responses:
+        '200': { $ref: '#/components/responses/Health' }
+
+  /rsvps:
+    post:
+      operationId: createRsvp
+      summary: Record whether a guest is coming.
+      description: Anyone may answer. Nobody can read the answers back through the API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RsvpRequest' }
+      responses:
+        '204': { description: The answer is stored. }
+        default: { $ref: '#/components/responses/Error' }
+
+components:
+  responses:
+    Health:
+      description: The service is up.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/HealthResponse' }
+    Error:
+      description: The request was refused.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, timestamp, environment, commit]
+      properties:
+        status: { type: string }
+        timestamp: { type: string, format: date-time }
+        environment: { type: string }
+        commit: { type: string }
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    RsvpRequest:
+      type: object
+      required: [name, attending]
+      properties:
+        name: { type: string, maxLength: 100 }
+        attending: { type: string, enum: ['yes', 'no'] }

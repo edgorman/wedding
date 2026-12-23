@@ -1,26 +1,63 @@
 variable "gcp_project_id" {
-  description = "The GCP project this environment's resources are created in (e.g. edward-katie-wedding-stag)"
+  description = "The app's GCP project"
   type        = string
 }
 
 variable "gcp_region" {
-  description = "The region this environment's resources are created in"
+  description = "Region of every regional resource"
   type        = string
   default     = "europe-west1"
 }
 
 variable "environment" {
-  description = "Short environment name used in resource naming (e.g. stag, prod)"
+  description = "Environment name, suffixing every resource"
   type        = string
+}
+
+variable "initial_image" {
+  description = "Placeholder image a Cloud Run service is created with"
+  type        = string
+  default     = "us-docker.pkg.dev/cloudrun/container/hello"
+}
+
+variable "services" {
+  description = "Cloud Run services, keyed by the binary under services/backend/cmd/"
+  type = map(object({
+    max_instances = number
+    firestore     = bool
+  }))
+
+  validation {
+    condition     = alltrue([for name in keys(var.services) : can(regex("^[a-z][a-z0-9-]{1,23}[a-z0-9]$", name))])
+    error_message = "Service names are 3-25 lowercase letters, digits and hyphens, starting with a letter."
+  }
 }
 
 variable "ci_service_account" {
-  description = "Email of the service account infrastructure/root creates that writes this environment's frontend bucket. The workflows pass DEPLOY_SERVICE_ACCOUNT for staging and PROMOTE_SERVICE_ACCOUNT for prod."
+  description = "Email of the deploy service account"
   type        = string
 }
 
-variable "frontend_retention_days" {
-  description = "How many days a commit-SHA folder survives in the frontend bucket before the bucket's lifecycle rule deletes it. See the Artifact Stores section of infrastructure/AGENTS.md."
+variable "alert_notification_emails" {
+  description = "Addresses monitoring alerts are mailed to"
+  type        = list(string)
+  default     = []
+}
+
+variable "alert_error_count_threshold" {
+  description = "5xx responses in five minutes before alerting"
   type        = number
-  default     = 90
+  default     = 5
+}
+
+variable "alert_latency_threshold_ms" {
+  description = "p95 latency in milliseconds, held for ten minutes, before alerting"
+  type        = number
+  default     = 5000
+}
+
+variable "alert_client_error_count_threshold" {
+  description = "4xx responses in five minutes before alerting"
+  type        = number
+  default     = 100
 }

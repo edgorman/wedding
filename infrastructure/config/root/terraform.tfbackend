@@ -1,1 +1,2 @@
-bucket = "edward-katie-wedding-root-terraform-state"
+bucket = "edward-katie-wedding-terraform-state"
+prefix = "root"

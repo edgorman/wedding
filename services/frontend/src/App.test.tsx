@@ -146,3 +146,16 @@ test('nearby places open a panel that links to Google Maps', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   }
 })
+
+test('sends a guest\'s RSVP', async () => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', fetchMock)
+  render(<App />)
+  fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
+  fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+  expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
+  const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/rsvps')!
+  expect(JSON.parse(String(init!.body))).toEqual({ name: 'Ann Smith', attending: 'yes' })
+  vi.unstubAllGlobals()
+})

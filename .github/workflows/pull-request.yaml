@@ -5,185 +5,125 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
-env:
-  # The targets each required check hands to `moon ci`. `changed` reads the same variables to decide
-  # whether to run the check, so the two can't drift apart. `:name` means that task in any project.
-  LINT_CHECK_TARGETS: ':format :lint :typecheck :build :validate root:projects-covered root:decision-links root:markdown-lint'
-  TEST_TARGETS: ':test'
-
 concurrency:
   group: pull-request-root-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  # moon decides what a diff reaches (decision 6): `moon query affected` lists the tasks whose inputs
-  # changed, and every job below gates on that list. Only moon, and not the toolchain it would run
-  # tasks with, is installed here (the moon-affected action), which keeps this job to a few seconds.
-  # The deploy-{root,staging,prod}:plan markers list a plan's own action and workflow
-  # file, so a change to push-commit.yaml or an apply-only action plans nothing.
-  changed:
+  ci:
     runs-on: ubuntu-latest
-    outputs:
-      lint-check: ${{ fromJSON(steps.affected.outputs.affected)['lint-check'] }}
-      test: ${{ fromJSON(steps.affected.outputs.affected).test }}
-      infrastructure-root: ${{ fromJSON(steps.affected.outputs.affected).root }}
-      infrastructure-staging: ${{ fromJSON(steps.affected.outputs.affected).staging }}
-      infrastructure-prod: ${{ fromJSON(steps.affected.outputs.affected).prod }}
-    steps:
-      # moon needs full history to resolve the merge base.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          filter: 'blob:none'
-      - id: affected
-        uses: ./.github/actions/moon-affected
-        with:
-          tasks: |
-            lint-check=${{ env.LINT_CHECK_TARGETS }}
-            test=${{ env.TEST_TARGETS }}
-            root=deploy-root:plan
-            staging=deploy-staging:plan
-            prod=deploy-prod:plan
-
-  # The two `moon ci` checks, one job each (a matrix leg skipped at job level would report an
-  # unexpanded name). `required` below is what branch protection requires. `:taskId` (no project
-  # prefix) is moon's "run in every project that has this task" scope (https://moonrepo.dev/docs/concepts/target); a project
-  # without a given task is silently skipped. The targets are the workflow-level `env` above.
-  # - lint-check: every lint/format/build task. `:format`/`:validate` reach infra-root/infra-env's
-  #   inherited `terraform fmt -check` and `terraform validate` (.moon/tasks/terraform.yml);
-  #   `:validate` is `runInCI: 'only'`, so this is the one place it runs at all.
-  # - test: every test.
-  lint-check:
-    needs: changed
-    if: needs.changed.outputs.lint-check == 'true'
-    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          filter: 'blob:none'
-      - uses: ./.github/actions/setup-moon
+          persist-credentials: false
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
         with:
           auto-install: true
-      - name: moon ci
+          auto-setup: true
+          # proto-shim EACCES otherwise (docs/decisions/0001-repository-and-toolchain.md).
+          cache: false
+      - name: Start the Firestore emulator
         shell: bash
-        run: moon ci $LINT_CHECK_TARGETS
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/firestore-emulator.jar" \
+            https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar
+          echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $RUNNER_TEMP/firestore-emulator.jar" | sha256sum -c -
+          nohup "$JAVA_HOME_21_X64/bin/java" -jar "$RUNNER_TEMP/firestore-emulator.jar" --host=127.0.0.1 --port=8081 > "$RUNNER_TEMP/firestore-emulator.log" 2>&1 &
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:8081 > /dev/null; do sleep 1; done'
+      - run: moon ci
         env:
           MOON_BASE: origin/main
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8081
+          # A pull request marked breaking may break the API, so the api-breaking job decides.
+          API_BREAKING: skip
 
-  test:
-    needs: changed
-    if: needs.changed.outputs.test == 'true'
+  infrastructure:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          filter: 'blob:none'
-      - uses: ./.github/actions/setup-moon
-        with:
-          auto-install: true
-      - name: moon ci
-        shell: bash
-        run: moon ci $TEST_TARGETS
-        env:
-          MOON_BASE: origin/main
-
-  infrastructure-root:
-    needs: changed
-    # Skipped until root's bootstrap writes the repository variables (infrastructure/AGENTS.md).
-    if: needs.changed.outputs.infrastructure-root == 'true' && vars.WORKLOAD_IDENTITY_PROVIDER != ''
-    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
       pull-requests: write
+      statuses: write
+    env:
+      RELEASE: ${{ startsWith(github.head_ref, 'release-please--') }}
+      TF_VAR_ci_service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+      TF_VAR_github_provider_token: ''
+      TF_VAR_cloudflare_api_token: plan-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: false
+          cache: false
+      - id: affected
+        name: Find the stacks to plan
+        if: vars.WORKLOAD_IDENTITY_PROVIDER != ''
+        shell: bash
+        env:
+          MOON_BASE: origin/main
+          # Query with moon alone, without installing the toolchain.
+          MOON_TOOLCHAIN_FORCE_GLOBALS: 'true'
+          MOON_SKIP_SETUP_TOOLCHAIN: 'true'
+        run: |
+          stacks=$(moon query affected | jq -c '[(.tasks // {}) | keys[] | capture("^deploy-(?<stack>.+):plan$").stack]')
+          if [ "$RELEASE" = true ]; then stacks=$(jq -c '. + ["prod"] | unique' <<<"$stacks"); fi
+          echo "Planning $stacks"
+          echo "stacks=$stacks" >> "$GITHUB_OUTPUT"
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        if: vars.WORKLOAD_IDENTITY_PROVIDER != '' && steps.affected.outputs.stacks != '[]'
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.PLAN_SERVICE_ACCOUNT }}
-      # The plan identity reads no secret (decision 19). The plan is made without refreshing, against
-      # placeholder tokens: 40 characters for Cloudflare (the provider validates the token's shape)
-      # and an empty one for GitHub (the provider's owner lookup is anonymous).
-      - uses: ./.github/actions/terraform-pull-request
+      - id: root
+        name: Plan root
+        if: contains(fromJSON(steps.affected.outputs.stacks || '[]'), 'root')
+        uses: $/.github/actions/terraform-plan
         with:
           terraform_directory: 'infrastructure/root'
           config_directory: 'infrastructure/config/root'
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          TF_VAR_github_provider_token: ''
-          TF_VAR_cloudflare_api_token: plan-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
-  # infrastructure/env/** is shared, so a change to it plans against both environments (infra-env is
-  # an input of the staging and prod plan markers).
-  infrastructure-staging:
-    needs: changed
-    if: needs.changed.outputs.infrastructure-staging == 'true' && vars.WORKLOAD_IDENTITY_PROVIDER != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
-        with:
-          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.PLAN_SERVICE_ACCOUNT }}
-      - uses: ./.github/actions/terraform-pull-request
+          github_token: ${{ github.token }}
+      - id: stag
+        name: Plan stag
+        if: contains(fromJSON(steps.affected.outputs.stacks || '[]'), 'stag')
+        uses: $/.github/actions/terraform-plan
         with:
           terraform_directory: 'infrastructure/env'
-          config_directory: 'infrastructure/config/staging'
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          TF_VAR_ci_service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
-
-  infrastructure-prod:
-    needs: changed
-    if: needs.changed.outputs.infrastructure-prod == 'true' && vars.WORKLOAD_IDENTITY_PROVIDER != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
-        with:
-          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.PLAN_SERVICE_ACCOUNT }}
-      - uses: ./.github/actions/terraform-pull-request
+          config_directory: 'infrastructure/config/stag'
+          github_token: ${{ github.token }}
+      - id: prod
+        name: Plan prod
+        if: contains(fromJSON(steps.affected.outputs.stacks || '[]'), 'prod')
+        uses: $/.github/actions/terraform-plan
         with:
           terraform_directory: 'infrastructure/env'
           config_directory: 'infrastructure/config/prod'
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          TF_VAR_ci_service_account: ${{ vars.PROMOTE_SERVICE_ACCOUNT }}
-
-  # The one check this workflow requires (.github/settings.yml). The jobs above are skipped when a
-  # change doesn't reach them, which differs between a normal PR and a release PR, so requiring each
-  # by name would list skipped checks as required. This job always runs and fails only when a job
-  # that did run failed or was cancelled; a skipped job passes, as branch protection counts it.
-  required:
-    needs: [changed, lint-check, test, infrastructure-root, infrastructure-staging, infrastructure-prod]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check every job that ran passed
+          github_token: ${{ github.token }}
+      - name: Report whether the infrastructure changes are applied
         shell: bash
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          ROOT: ${{ steps.root.outputs.changes }}
+          STAG: ${{ steps.stag.outputs.changes }}
+          PROD: ${{ steps.prod.outputs.changes }}
         run: |
-          echo "Job results: $RESULTS"
-          if [[ " $RESULTS " =~ " failure " || " $RESULTS " =~ " cancelled " ]]; then
-            echo "::error::A job failed or was cancelled."
-            exit 1
+          latest=$(gh api "repos/$REPO/commits/$SHA/statuses" --jq '[.[] | select(.context == "infrastructure / applied")][0].description // ""')
+          [ "$latest" = Applying ] && exit 0
+          if [ "$RELEASE" = true ]; then pending=$PROD; elif [ "$ROOT" = true ] || [ "$STAG" = true ]; then pending=true; fi
+          if [ "${pending:-}" = true ]; then
+            state=pending description='Planned: comment /apply'
+          else
+            state=success description='No infrastructure changes'
           fi
+          gh api "repos/$REPO/statuses/$SHA" -f state="$state" -f context='infrastructure / applied' -f description="$description" -f target_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"

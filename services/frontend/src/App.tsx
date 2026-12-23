@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
 import { calendarUrl, directionsUrl, spots } from './mapInfo'
 import { RouteMap } from './RouteMap'
+import { RsvpForm } from './RsvpForm'
 import { ScrollChevron } from './ScrollChevron'
 import { Timeline } from './Timeline'
 // Only the latin subset: every character on the page is in it.
@@ -13,7 +14,7 @@ import './App.css'
 
 const REAL_SITE = 'https://katieanded.com'
 
-// The deploy writes config.json next to the bundle (see docs/decisions/0009): on staging it names the
+// The deploy writes config.json next to the bundle (see docs/decisions/0004-frontend.md): on staging it names the
 // environment and the real site's address. Missing (local dev, tests), the page just carries on as the real site.
 async function realSiteUrl(): Promise<string | null> {
   try {
@@ -104,6 +105,11 @@ function App() {
             Click here for directions
           </a>
         </p>
+      </section>
+
+      <section data-section>
+        <h2>RSVP</h2>
+        <RsvpForm />
       </section>
 
       <footer className="end" data-section>
