@@ -2,7 +2,7 @@
 
 ## Context
 
-`main` deploys to staging on every merge, and production gets releases. What reaches production must be exactly what staging ran.
+`main` deploys to staging on every merge but a release, and production gets releases. What reaches production must be exactly what staging ran.
 
 ## Decision
 
