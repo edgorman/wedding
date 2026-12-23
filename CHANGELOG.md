@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/edgorman/wedding/compare/v1.2.0...v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* rebuild on the current web app template and add RSVPs ([#54](https://github.com/edgorman/wedding/issues/54))
+
+### Features
+
+* rebuild on the current web app template and add RSVPs ([#54](https://github.com/edgorman/wedding/issues/54)) ([a3c3f1c](https://github.com/edgorman/wedding/commit/a3c3f1c9945adb56d830174fe006cf7e367d4e4b))
+
+
+### Bug Fixes
+
+* **infrastructure:** drop validate_ssl from the Cloud Run uptime check ([#55](https://github.com/edgorman/wedding/issues/55)) ([b260307](https://github.com/edgorman/wedding/commit/b26030774052744c91e1c4e2b259d4af319b8371))
+* **infrastructure:** stop replacing the uptime check on every apply ([#56](https://github.com/edgorman/wedding/issues/56)) ([e8d8292](https://github.com/edgorman/wedding/commit/e8d82922cf3f7422f69b29665fd61ae36977e937))
+
 ## [1.2.0](https://github.com/edgorman/wedding/compare/v1.1.0...v1.2.0) (2026-12-22)
 
 
