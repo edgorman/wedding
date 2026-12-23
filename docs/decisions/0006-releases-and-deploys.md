@@ -20,7 +20,7 @@
   - The release pull request plans prod, and `infrastructure / applied` stays pending until an admin comments `/apply` to apply prod's changes ([5](0005-ci.md)). Infrastructure errors surface before the release is tagged.
 - **Merging the release pull request releases it** without touching staging. It changes only the changelog and the version manifest, so the image and bundle the commit before it built, staged and smoke-tested are filed under the release commit's SHA. release-please then tags it and `promote-release.yaml` is called.
   - If that earlier run didn't pass, or the release commit changes anything that is built or deployed, the release commit is built, staged and smoke-tested like any other.
-  - The backend reports the SHA it was built from, which is the commit before the release's.
+  - That image was built from the commit before the release's, so promotion sets `COMMIT_SHA` on the service and the backend reports that instead. Terraform doesn't declare the variable, so a prod apply removes it until the next promotion.
   - The bundle is deleted 90 days after it was built, so a release after a longer gap fails until the earlier commit's run is re-run.
   - Only the commit that changes the release manifest can tag. A run for an earlier commit would otherwise find the merged pull request and promote a commit that isn't built yet.
   - Runs queue (`queue: max`) and none is replaced, so a merge after the release can't drop it. If the release's run fails, re-run its failed jobs; release-please opens no new release until that one is tagged.
