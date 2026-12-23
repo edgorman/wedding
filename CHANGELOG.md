@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/edgorman/wedding/compare/v2.0.1...v2.0.2) (2026-12-23)
+
+
+### Continuous Integration
+
+* split releases into their own workflow ([#60](https://github.com/edgorman/wedding/issues/60)) ([76edbd3](https://github.com/edgorman/wedding/commit/76edbd303b47b0e2b4cbbda705d39e1e3e215195))
+
 ## [2.0.1](https://github.com/edgorman/wedding/compare/v2.0.0...v2.0.1) (2026-12-23)
 
 
