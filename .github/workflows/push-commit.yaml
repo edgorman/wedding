@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    # A release commit changes only these, and push-release.yaml takes it.
+    paths-ignore:
+      - .github/.release-please-manifest.json
+      - CHANGELOG.md
 
 concurrency:
   group: push-commit-root-main
@@ -24,12 +28,9 @@ jobs:
       id-token: write
     outputs:
       services: ${{ steps.commit.outputs.services }}
-      release: ${{ steps.commit.outputs.release }}
-      staged: ${{ steps.commit.outputs.staged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2
           persist-credentials: false
       - id: commit
         name: Read the commit
@@ -40,20 +41,7 @@ jobs:
         run: |
           services=$(jq -c '.services | keys' infrastructure/env/services.auto.tfvars.json)
           deployed=$(gh run list --workflow push-commit.yaml --branch main --status success --limit 1 --json databaseId --jq 'length > 0')
-          # Merging the release pull request is the only thing that changes the manifest.
-          release=false
-          if git rev-parse -q --verify HEAD~1 >/dev/null && ! git diff --quiet HEAD~1 -- .github/.release-please-manifest.json; then
-            release=true
-          fi
-          # A release commit that changes nothing deployable reuses what the commit before it built, if
-          # that commit's run passed. Otherwise it builds and stages like any other.
-          staged=''
-          if [ "$release" = true ] && git diff --quiet HEAD~1 -- services infrastructure/env/services.auto.tfvars.json .github/workflows .github/actions; then
-            parent=$(git rev-parse HEAD~1)
-            passed=$(gh run list --workflow push-commit.yaml --branch main --commit "$parent" --status success --limit 1 --json databaseId --jq 'length > 0')
-            if [ "$passed" = true ]; then staged=$parent; fi
-          fi
-          printf '%s\n' "services=$services" "deployed=$deployed" "release=$release" "staged=$staged" | tee -a "$GITHUB_OUTPUT"
+          printf '%s\n' "services=$services" "deployed=$deployed" | tee -a "$GITHUB_OUTPUT"
       # Infrastructure is applied on its pull request (docs/decisions/0005-ci.md), which a repository's
       # first deploy never had.
       - name: Authenticate to Google Cloud
@@ -87,39 +75,9 @@ jobs:
         env:
           TF_VAR_ci_service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
 
-  # Files the staged commit's image and bundle under the release commit's SHA, where promotion and a
-  # later rollback look for them. Staging is left as it is.
-  reuse-staged:
-    needs: setup
-    if: needs.setup.outputs.staged != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
-        with:
-          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
-      - name: Reuse the images and the bundle
-        shell: bash
-        env:
-          PROJECT: ${{ vars.GCP_PROJECT_ID }}
-          REGION: ${{ vars.GCP_REGION }}
-          SERVICES: ${{ needs.setup.outputs.services }}
-          STAGED: ${{ needs.setup.outputs.staged }}
-        run: |
-          for service in $(jq -r '.[]' <<<"$SERVICES"); do
-            image="$REGION-docker.pkg.dev/$PROJECT/backend/$service"
-            gcloud artifacts docker tags add "$image:$STAGED" "$image:$GITHUB_SHA" --quiet
-          done
-          gcloud storage rsync --recursive "gs://$PROJECT-frontend/$STAGED" "gs://$PROJECT-frontend/$GITHUB_SHA"
-
   services:
     name: services-${{ matrix.service }}
     needs: setup
-    if: needs.setup.outputs.staged == ''
     strategy:
       fail-fast: false
       matrix:
@@ -153,7 +111,6 @@ jobs:
   # Runs the npm packages' own code, so it gets no credentials (docs/decisions/0006-releases-and-deploys.md).
   frontend-build:
     needs: setup
-    if: needs.setup.outputs.staged == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -224,18 +181,11 @@ jobs:
           SMOKE_BASE_URL: ${{ vars.STAGING_URL }}
 
   release-please:
-    needs: [setup, smoke, reuse-staged]
-    # One of smoke and reuse-staged is always skipped, which would otherwise skip this job too.
-    if: >-
-      !cancelled() && needs.setup.result == 'success' &&
-      (needs.smoke.result == 'success' || needs.reuse-staged.result == 'success')
+    needs: smoke
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-    outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
@@ -247,24 +197,10 @@ jobs:
         with:
           secrets: |-
             release_please_token: projects/${{ vars.GCP_PROJECT_ID }}/secrets/github_provider_token/versions/latest
-      - id: release
-        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ steps.secrets.outputs.release_please_token }}
-          # Only the release commit's own run tags it, because only that run has built its artifacts.
-          skip-github-release: ${{ needs.setup.outputs.release != 'true' }}
+          # Tagging is push-release.yaml's, on the release commit.
+          skip-github-release: true
           config-file: .github/release-please-config.json
           manifest-file: .github/.release-please-manifest.json
-
-  promote:
-    needs: release-please
-    if: >-
-      !cancelled() && needs.release-please.result == 'success' &&
-      needs.release-please.outputs.release_created == 'true'
-    permissions:
-      contents: read
-      id-token: write
-    uses: $/.github/workflows/promote-release.yaml
-    with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
-      sha: ${{ github.sha }}
