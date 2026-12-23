@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/edgorman/wedding/compare/v2.0.2...v2.0.3) (2026-12-23)
+
+
+### Documentation
+
+* say a release merge skips staging ([#62](https://github.com/edgorman/wedding/issues/62)) ([92e31e1](https://github.com/edgorman/wedding/commit/92e31e1064a465d7e8224256da639a4b9cdf7f4e))
+
 ## [2.0.2](https://github.com/edgorman/wedding/compare/v2.0.1...v2.0.2) (2026-12-23)
 
 
