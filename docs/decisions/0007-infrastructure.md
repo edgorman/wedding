@@ -14,7 +14,7 @@ Each app needs a staging and a production environment on GCP, plus a frontend on
   - Artifact Registry and the frontend bucket;
   - the Firestore databases;
   - Workload Identity Federation, Secret Manager and the Actions variables;
-  - the Cloudflare Workers and their domains. An environment without a hostname is served at its `workers.dev` address.
+  - the Cloudflare Workers and their domains. An environment without a hostname is served at its `workers.dev` address. Each Worker starts on a placeholder deployment, because a domain only attaches to a deployed Worker.
 - **`infrastructure/env`** is applied once per environment (`config/stag`, `config/prod`). It holds each service's runtime account, Cloud Run service, Firestore indexes and monitoring.
 - **One Firestore database per environment, named after it** (`stag`, `prod`). None is `(default)`, so nothing reaches a database by accident.
   - Each database has `prevent_destroy`, delete protection and point-in-time recovery.

@@ -9,4 +9,4 @@ cloudflare_account_id = "3d8161599481144eae472c57c1d976f5"
 cloudflare_zone       = "katieanded.com"
 frontend_hostnames    = { prod = "katieanded.com", stag = "dev.katieanded.com" }
 
-site_name = "Ed and Katie's Wedding"
+site_name = "Katie and Ed's Wedding"

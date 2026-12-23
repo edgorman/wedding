@@ -1,7 +1,7 @@
 
 repository:
   name: wedding
-  description: "Ed and Katie's wedding website"
+  description: "Ed and Katie's wedding website - a static React site on a Cloudflare Worker."
   is_template: false
   private: false
   has_issues: true
