@@ -33,7 +33,7 @@ flowchart LR
 | `.github` | PR checks, staging deploy on merge, release PR and promotion to prod |
 | `docs/decisions` | Why things are the way they are |
 
-Every merge to `main` deploys to staging (`dev.katieanded.com`); merging the release PR promotes to production. See [getting started](docs/getting-started.md) to run it, and [`AGENTS.md`](AGENTS.md) for the rules.
+Every merge to `main` deploys to staging (`dev.katieanded.com`), except the release PR, which promotes what staging already ran to production. See [getting started](docs/getting-started.md) to run it, and [`AGENTS.md`](AGENTS.md) for the rules.
 
 ## Reading the RSVPs
 
