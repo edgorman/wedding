@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/edgorman/wedding/compare/v2.0.0...v2.0.1) (2026-12-23)
+
+
+### Continuous Integration
+
+* deploy a release straight to production ([#58](https://github.com/edgorman/wedding/issues/58)) ([cc98626](https://github.com/edgorman/wedding/commit/cc98626e74dcd275158f37358a21488d5172a38b))
+
 ## [2.0.0](https://github.com/edgorman/wedding/compare/v1.2.0...v2.0.0) (2026-12-23)
 
 
