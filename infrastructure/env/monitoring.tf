@@ -83,6 +83,18 @@ resource "google_monitoring_uptime_check_config" "health" {
     content = "\"status\":\"ok\""
     matcher = "CONTAINS_STRING"
   }
+
+  lifecycle {
+    # An alert policy refers to each check, so Google refuses to delete one until the policy has
+    # moved to its replacement.
+    create_before_destroy = true
+
+    # Google adds these two labels itself. Without this, every later plan replaces the check.
+    ignore_changes = [
+      monitored_resource[0].labels["configuration_name"],
+      monitored_resource[0].labels["revision_name"],
+    ]
+  }
 }
 
 resource "google_monitoring_alert_policy" "uptime" {
