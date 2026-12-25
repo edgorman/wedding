@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.4](https://github.com/edgorman/wedding/compare/v2.0.3...v2.0.4) (2026-12-25)
+
+
+### Build System
+
+* **deps:** update dependency moonrepo/proto to v0.65.1 ([#65](https://github.com/edgorman/wedding/issues/65)) ([3ddda7d](https://github.com/edgorman/wedding/commit/3ddda7d68bc5e97aae74d741f3b722fdc4869426))
+* **deps:** update dependency uuid to v14 ([#66](https://github.com/edgorman/wedding/issues/66)) ([bf57558](https://github.com/edgorman/wedding/commit/bf575580738f5aba24e4c595959cbc3179fa0f92))
+
 ## [2.0.3](https://github.com/edgorman/wedding/compare/v2.0.2...v2.0.3) (2026-12-23)
 
 
