@@ -49,7 +49,10 @@ type GiftClaimRequest struct {
 	// Amount Pounds, for the honeymoon fund.
 	Amount *int   `json:"amount,omitempty"`
 	Email  string `json:"email"`
-	Name   string `json:"name"`
+
+	// Message A note to the couple.
+	Message *string `json:"message,omitempty"`
+	Name    string  `json:"name"`
 }
 
 // GiftListResponse defines model for GiftListResponse.
@@ -427,26 +430,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"5FdNj9s2EP0rxLSHFlBsJWkv6mkbFNsAQbHYBMghGyC0OLIYixyFHHkjLPzfi6Fk7dqyEwS7PfVkWSSH",
-	"b+a9+dAdlORa8ug5QnEHAWNLPmL681cIFOShJM/oWR512za21GzJLz9H8vIuljU6LU8/B6yggJ+W91aX",
-	"w2pcJmvXo33Y7XYZGIxlsK0YgwLe1agCfukwsrrVUQWsuohmAbsM/kbdcP1kWAZz3wMTMWxticpG1bUL",
-	"kE2jgSk6k4niDtpALQa2Q/BwHzzuW4QCIgfr18mIOGkDGig+jNs+ZvtttPqMJYvLl7biV4227nqIyfwK",
-	"7agbInGI/Yo6b2KmKgqKa1Q1eewdkVdV580CMnD6q3Wdg+J5nud5Bs76/f8JifWMawwCBZ22jdzj9Nc3",
-	"6NfCxIs8z459y8Brh0cbn5/YeBSEdGp/zblYvLGRz4ebWvTzSLyvkWsMam0rjqrUXq1QlRJUNKpHXsB0",
-	"2YqoQe0hQRPmBdodWEYXT9A4ndMh6H7mUYLzwNIpp45EOHOpJOcsn7wb/dYG8g796fXImrszsK3DyNq1",
-	"slpRcJqhAKMZn8kSfI+r0fRDQ4d4sj3wUz5fx217Xs/M6I1cKvnjRY8foEe5zBN8nCHLwFhkHfojxf3+",
-	"9NK8hzb3So5YX9FcflJEpF4FXXLKxJUuN+hNqiwYlfYmva5CKmpGlbppovrFUBmXBksbLfm4zPP8xTPd",
-	"2md7Wwtnfl3c+EQCN4LlPRpBpy6uXkMGWwxxQPB8kS9y8V4EqVsLBbxc5IuXkEGruU5hX6bskKc1nqgm",
-	"knvKmqjIN/0fyhPXcpNeUcfqtqYpn7hGJwkllKai/NpAAZK2l+mC7LC7vMjzJ6vns/pwrqKzZlRUpaiL",
-	"26qxkVOHMVjpruFzN03Qhz42NIPOuaQ+eF/bsh6rjA6oWG/QDx1jiK6cR34Q48Mgva3pVny4TruEm6Ad",
-	"MoYIxYc7sIL/S4ehh72OIUUdHoqVQ4fZg4DNhH3aENMG/Q8Z+vhdJhm/8rJm1xxSeGxoxtGFpEtlpShZ",
-	"8qrVa3w8OUK8WFIrrO2YcanVoFGN9ZtM6bgRSa+wooDKsgrYoI6SoYO6E4iW4gnqEmXC3f+YtlTnxDEZ",
-	"ldbkn4C064GBPQGZajtmIWnKXKmlinx6MWbxfbrdyc9umc4mZ/fkHQK/xrEST1alJCdxDO9K6toGF+rd",
-	"bIwSVz1uMah9k5/XvlcBNeM0yJ1RiBTie17Xg5R+kNbUUf8k0z9pST0YP3e73TGs3UxRv51pgntxRKaA",
-	"Zmp8Q3gVU2MeL5m3uld6YLHWUa0QpYJYI3PwKI56+ow42eoEatfKYKPKGsuNcprLepRHYxmDbtSnm3EG",
-	"uoHiBmhzA5/mzF8ij58sp5Pu296NRw/de2O36DEOU8Oqs41RMnWMtfJ+2r98dXXgxOh6iNv2G5lw4Xvy",
-	"qJzE0MdbDAv1D63I9GlqDqgHwoa1OCQf14G6dZ0WLq5en9O/zHzw34j04Tj5GH0Obt0L9CnqV0nBqNvx",
-	"A0SrdfqutVGV5KxfCyu73b8DAA==",
+	"5FdNj9s2E/4rxLzvoQUUW0nai3vaBsU2QFAsNgFyyAYILY4sxiJHIUfeGAv/92IoWf6QnCDYzakny6I4",
+	"fGaeZz74AAW5hjx6jrB4gICxIR8x/fkrBAryUJBn9CyPumlqW2i25OefI3l5F4sKnZan/wcsYQH/mx+s",
+	"zrvVOE/Wbnv7sNvtMjAYi2AbMQYLeFehCvilxcjqXkcVsGwjmhnsMvgbdc3Vk2HpzH0PTMSwsQUqG1Xb",
+	"zEA+6g0M0RlMLB6gCdRgYNsFD/fB422DsIDIwfpVMiJO2oAGFh/6zz5m+89o+RkLFpevbcmvam3dbReT",
+	"8RHaUdtF4hT7DbXexEyVFBRXqCryuHVEXpWtNzPIwOmv1rUOFs/zPM8zcNbv/w9IrGdcYRAo6LSt5Ryn",
+	"v75BvxImXuR5du5bBg5j1CscY7pSnhgVU0JUUNvU2CPZW/x90qLXDs+Ofj7x4VlY06498EvRfWMjXyaQ",
+	"GvRjP95XyBUGtbIlR1Vor5aoCqEJjdoiz2A4bElUo/aQoImWBNoDWEYXJ4Qx7NMh6O3IowTnyNKUU2ey",
+	"HrlUkHOWJ89Gv7GBvEM/vR5Zc3sBtnUYWbtGVksKTjMswGjGZ7IE3+OqN31s6BRPtgc+5fNt3DSXM4QZ",
+	"vZFDJSO9KPwDbFEO8wQfR8gyMBZZh+2Z4n6CNA/Qxl7JFutLGsvvXUoez0EXnDJpqYs1epNqFUalvUmv",
+	"y5DKpFGFruuofjFUxLnBwkZLPs7zPH/xTDf22d7WzJlfZ3c+kcC1YHmPRtCpq5vXkMEGQ+wQPJ/ls1y8",
+	"F0HqxsICXs7y2UvIoNFcpbDPU3bI0won6pPknrImKvL19g8pDJWcpJfUsrqvaMgnrtBJQgmlqcy/NrAA",
+	"SdvrdEB22q9e5PmTdYhRfbjUI1gzKipT1MVtVdvIqWcZLHVb86WTBuhdZ+zaS+tcUh+8r2xR9VVGB1Ss",
+	"1+i7HtRFV/YjH8X4NEhvK7oXH27TV8JN0A4ZQ4TFhwewgv9Li2ELex1Dijoci5VDi9lRwEbCnjbEtEb/",
+	"Q4Y+fpdJxq88r9jVpxSeGxpxdCXpUlopSpa8avQKH0+OEC+W1BIr22dcajVoVG39OlM6rkXSSywpoLKs",
+	"Ataoo2Rop+4EoqE4QV2iTLj7D9OW6pw4JsPXivwTkHbbMbAnIFNNyywkDZkrtVSRTy/6LD6k24P87OZp",
+	"b3J2T94p8FvsK/FgVUpyEkc8Hn3Uu9FgJq563GBQ+yY/rn2vAmrGYTS8oBApxAdeV52UfpDW1FH/JLN9",
+	"0pJ6MtDudrtzWLuRon670AT34ohMAc3Q+LrwKqbaPF4yb/VW6Y7FSke1RJQKYo1M1r04quFiMtnqBGrb",
+	"yGCjigqLtXKai6qXR20Zg67Vp7t+BrqDxR3Q+g4+jZm/Ru4vQdNJ923v+q2n7r2xG/QYu6lh2draKJk6",
+	"+lp5uD9cv7o5caJ3PcRN841MuPJb8qicxNDHewwz9Q8tyWzT1BxQd4R1a7FLPq4CtasqLVzdvL6kf5n5",
+	"4OeI9HicfIw+O7cOAn2K+lVQMOq+v4BotUo3ZRtVQc76lbCy2/07AA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

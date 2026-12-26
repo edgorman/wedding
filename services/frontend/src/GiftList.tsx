@@ -40,7 +40,8 @@ export function GiftList() {
         These are example ideas. Our list is still to be chosen.{!open && ' Reserving opens soon.'}
       </p>
       <ul className="registry">
-        {gifts.map((gift) => {
+        {/* Reserved gifts go to the bottom, so the ones still free are seen first. */}
+        {[...gifts].sort((a, b) => Number(reserved.includes(a.id)) - Number(reserved.includes(b.id))).map((gift) => {
           const taken = reserved.includes(gift.id)
           return (
             <li key={gift.id} className={taken ? 'taken' : undefined}>
@@ -120,7 +121,8 @@ function ClaimDialog({ gift, amount, onClose }: { gift: Gift; amount?: number; o
     const form = new FormData(event.currentTarget)
     setState('sending')
     try {
-      const claim = { name: String(form.get('name')), email: String(form.get('email')), amount }
+      const message = String(form.get('message') ?? '').trim() || undefined
+      const claim = { name: String(form.get('name')), email: String(form.get('email')), amount, message }
       setState((await claimGift(gift.id, claim)) ? 'sent' : 'taken')
     } catch {
       setState('failed')
@@ -140,9 +142,9 @@ function ClaimDialog({ gift, amount, onClose }: { gift: Gift; amount?: number; o
           {amount ? (
             <p>
               <a href={paymentLink} target="_blank" rel="noopener noreferrer">
-                Pay with our payment link
-              </a>
-              , then tell us who you are.
+                Please pay here
+              </a>{' '}
+              and then feel free to leave us a message.
             </p>
           ) : (
             <p>Buy it from any shop you like. Once you have paid for it, tell us who you are.</p>
@@ -155,6 +157,12 @@ function ClaimDialog({ gift, amount, onClose }: { gift: Gift; amount?: number; o
             Your email
             <input name="email" type="email" required maxLength={200} autoComplete="email" />
           </label>
+          {amount && (
+            <label>
+              Your message (optional)
+              <textarea name="message" rows={3} maxLength={500} />
+            </label>
+          )}
           <button type="submit" className="cta" disabled={state === 'sending'}>
             I have paid for this
           </button>

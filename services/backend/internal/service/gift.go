@@ -49,7 +49,11 @@ func (s *Service) CreateGiftClaim(w http.ResponseWriter, r *http.Request, gift s
 	if request.Amount != nil {
 		amount = *request.Amount
 	}
-	claim, err := entity.NewGiftClaim(gift, request.Name, request.Email, amount)
+	message := ""
+	if request.Message != nil {
+		message = *request.Message
+	}
+	claim, err := entity.NewGiftClaim(gift, request.Name, request.Email, amount, message)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

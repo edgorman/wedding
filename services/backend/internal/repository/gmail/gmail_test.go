@@ -31,11 +31,11 @@ func TestSendGiftClaim(t *testing.T) {
 		}
 		return nil
 	}
-	claim := entity.GiftClaim{Gift: entity.HoneymoonFund, Name: "Ann", Email: "ann@example.com", Amount: 60}
+	claim := entity.GiftClaim{Gift: entity.HoneymoonFund, Name: "Ann", Email: "ann@example.com", Amount: 60, Message: "Have fun!\nLove, Ann"}
 	if err := m.SendGiftClaim(context.Background(), claim, "https://example.com/reset"); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Ann (ann@example.com)", "£60 to the honeymoon fund", "https://example.com/reset"} {
+	for _, want := range []string{"Ann (ann@example.com)", "£60 to the honeymoon fund", "Have fun!\r\nLove, Ann", "https://example.com/reset"} {
 		if !strings.Contains(sent, want) {
 			t.Errorf("message lacks %q:\n%s", want, sent)
 		}

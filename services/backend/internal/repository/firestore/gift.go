@@ -17,6 +17,7 @@ type giftDocument struct {
 	Name      string    `firestore:"name"`
 	Email     string    `firestore:"email"`
 	Amount    int       `firestore:"amount"`
+	Message   string    `firestore:"message"`
 	Token     string    `firestore:"token"`
 	CreatedAt time.Time `firestore:"createdAt"`
 }
@@ -33,7 +34,7 @@ func NewGiftRepository(client *fs.Client) *GiftRepository {
 
 func (r *GiftRepository) Create(ctx context.Context, x entity.GiftClaim) error {
 	_, err := r.collection.Doc(x.ID).Create(ctx, giftDocument{
-		Gift: x.Gift, Name: x.Name, Email: x.Email, Amount: x.Amount, Token: x.Token, CreatedAt: x.CreatedAt,
+		Gift: x.Gift, Name: x.Name, Email: x.Email, Amount: x.Amount, Message: x.Message, Token: x.Token, CreatedAt: x.CreatedAt,
 	})
 	if status.Code(err) == codes.AlreadyExists {
 		return repository.ErrExists
@@ -79,6 +80,6 @@ func claim(snapshot *fs.DocumentSnapshot) (entity.GiftClaim, error) {
 		return entity.GiftClaim{}, err
 	}
 	return entity.GiftClaim{
-		ID: snapshot.Ref.ID, Gift: d.Gift, Name: d.Name, Email: d.Email, Amount: d.Amount, Token: d.Token, CreatedAt: d.CreatedAt,
+		ID: snapshot.Ref.ID, Gift: d.Gift, Name: d.Name, Email: d.Email, Amount: d.Amount, Message: d.Message, Token: d.Token, CreatedAt: d.CreatedAt,
 	}, nil
 }

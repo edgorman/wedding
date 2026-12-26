@@ -132,6 +132,8 @@ export interface components {
             email: string;
             /** @description Pounds, for the honeymoon fund. */
             amount?: number;
+            /** @description A note to the couple. */
+            message?: string;
         };
     };
     responses: {

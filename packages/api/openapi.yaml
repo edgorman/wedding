@@ -134,3 +134,4 @@ components:
         name: { type: string, maxLength: 100 }
         email: { type: string, maxLength: 200 }
         amount: { type: integer, minimum: 10, maximum: 10000, description: 'Pounds, for the honeymoon fund.' }
+        message: { type: string, maxLength: 500, description: 'A note to the couple.' }

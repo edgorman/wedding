@@ -53,6 +53,11 @@ func (m *Mailer) SendGiftClaim(_ context.Context, x entity.GiftClaim, resetURL s
 	if x.Amount > 0 {
 		gift = fmt.Sprintf("£%d to the honeymoon fund", x.Amount)
 	}
+	note := ""
+	if x.Message != "" {
+		// SMTP wants CRLF line ends.
+		note = "\r\nTheir message:\r\n" + strings.ReplaceAll(strings.ReplaceAll(x.Message, "\r\n", "\n"), "\n", "\r\n") + "\r\n"
+	}
 	message := strings.Join([]string{
 		"From: " + m.config.Address,
 		"To: " + strings.Join(m.config.To, ", "),
@@ -60,8 +65,7 @@ func (m *Mailer) SendGiftClaim(_ context.Context, x entity.GiftClaim, resetURL s
 		"MIME-Version: 1.0",
 		"Content-Type: text/plain; charset=utf-8",
 		"",
-		fmt.Sprintf("%s (%s) says they have paid for: %s", x.Name, x.Email, gift),
-		"",
+		fmt.Sprintf("%s (%s) says they have paid for: %s", x.Name, x.Email, gift) + "\r\n" + note,
 		"If this looks wrong, open this link to release it:",
 		resetURL,
 		"",
