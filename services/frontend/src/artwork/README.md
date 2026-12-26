@@ -14,8 +14,12 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 | `dolly/bowing.svg` | Dolly beside the word "cake". | 82px wide | 298 x 208 |
 | `dolly/peeking.svg` | Dolly's head over the RSVP card. | 140px wide | 196 x 164 |
 | `dolly/gift-bow.svg` | Dolly with a red bow, under the gift list. | 180px wide | 228 x 254 |
-| `dolly/looking.svg` | Dolly by the trees at the bottom. | up to 140px wide | 262 x 242 |
+| `dolly/sleeping.svg` | Dolly curled up asleep by the trees at the bottom. | up to 190px wide | 288 x 186 |
 | `paws/paw-0.webp` to `paw-3.webp` | The paw prints, used in turn. | 34px, 20px on phones | square |
 | `washes/*.webp` | The watercolour wash behind each heading. | up to 380px wide | any wide shape |
 
-The Dolly drawings are stand-ins for Katie's.
+## Redrawing Dolly
+
+The five Dolly drawings are stand-ins for Katie's. Each one is its own file and is used in one place, so they can be redrawn one at a time.
+
+Save a drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`), and delete the `.svg` it replaces. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched. The bow is part of `gift-bow`, so draw it in.

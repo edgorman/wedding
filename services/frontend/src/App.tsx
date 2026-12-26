@@ -3,7 +3,6 @@ import { art } from './artwork'
 import { gifts, questions } from './content'
 import { calendarUrl, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
-import { ScrollChevron } from './ScrollChevron'
 import { Timeline } from './Timeline'
 import { useWalk } from './useWalk'
 // Only the latin subset: every character on the page is in it.
@@ -75,7 +74,7 @@ function App() {
         </div>
       )}
 
-      <header className="hero" data-section ref={heroRef}>
+      <header className="hero" ref={heroRef}>
         <div className="scene">
           <img
             className="church"
@@ -107,12 +106,12 @@ function App() {
       <div className="walk" ref={walkRef}>
         <div className="prints" ref={printsRef} aria-hidden="true" />
 
-        <section className="day" data-section>
+        <section className="day">
           <h2 className="sky">The day</h2>
           <Timeline />
         </section>
 
-        <section data-section>
+        <section>
           <h2 className="peach letters" aria-label="RSVP">
             <span aria-hidden="true">
               <i>R</i>
@@ -127,7 +126,7 @@ function App() {
           </div>
         </section>
 
-        <section data-section>
+        <section>
           <h2 className="sage">Gift list</h2>
           <p className="note">These are example ideas. Our list is still to be chosen.</p>
           <ul className="registry">
@@ -141,7 +140,7 @@ function App() {
           <img className="dolly bowed" src={art('dolly/gift-bow')} alt="Dolly wearing a gift bow" />
         </section>
 
-        <section data-section>
+        <section>
           <h2 className="ochre">Questions</h2>
           {questions.map(([question, answer]) => (
             <details key={question}>
@@ -151,16 +150,14 @@ function App() {
           ))}
         </section>
 
-        <footer className="end" data-section>
+        <footer className="end">
           <h2 className="peach">We can&apos;t wait to see you.</h2>
           <div className="woods">
             <img className="trees" src={art('footer/trees')} alt="" />
-            <img className="dolly" src={art('dolly/looking')} alt="Dolly looking up" />
+            <img className="dolly" src={art('dolly/sleeping')} alt="Dolly curled up asleep" />
           </div>
         </footer>
       </div>
-
-      <ScrollChevron />
     </main>
   )
 }
