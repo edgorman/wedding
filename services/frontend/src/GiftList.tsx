@@ -84,7 +84,7 @@ export function GiftList() {
                   >
                     +
                   </button>
-                  {claimButton(gift, 'Give this')}
+                  {claimButton(gift, 'Give')}
                 </div>
               )}
             </li>

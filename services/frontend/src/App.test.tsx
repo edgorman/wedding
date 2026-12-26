@@ -60,12 +60,51 @@ test('sends a guest\'s RSVP', async () => {
   vi.stubGlobal('fetch', fetchMock)
   render(<App />)
   fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
-  fireEvent.click(screen.getByRole('radio', { name: "Yes, we'll be there" }))
+  fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
   fireEvent.change(screen.getByRole('textbox', { name: 'Anything we should know about food?' }), { target: { value: 'Vegan' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVP' }))
   expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
   const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/rsvps')!
   expect(JSON.parse(String(init!.body))).toEqual({ name: 'Ann Smith', attending: 'yes', dietary: 'Vegan' })
+  vi.unstubAllGlobals()
+})
+
+test('sends answers for several people, and never leaves the form empty', async () => {
+  const posts: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/rsvps') posts.push(JSON.parse(String(init!.body)))
+      return new Response(null, { status: 204 })
+    }),
+  )
+  render(<App />)
+  const type = (name: string) => fireEvent.change(screen.getByRole('textbox', { name: /(Your|Their) name/ }), { target: { value: name } })
+  const answer = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
+  const add = () => fireEvent.click(screen.getByRole('button', { name: 'Add another person' }))
+
+  expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+  type('Ann Smith')
+  add()
+  type('Bo Smith')
+  answer(/No, sorry/)
+
+  // Ann's answer is unfinished, so sending goes back to her tab.
+  fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
+  expect(screen.getByRole('textbox', { name: 'Their name' })).toHaveValue('Ann Smith')
+  expect(posts).toEqual([])
+  answer(/Yes, they/)
+
+  for (let i = 0; i < 8; i++) add()
+  expect(screen.queryByRole('button', { name: 'Add another person' })).not.toBeInTheDocument()
+  for (let i = 10; i > 2; i--) fireEvent.click(screen.getByRole('button', { name: `Remove Person ${i}` }))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
+  expect(await screen.findByText("Thank you, we've got your answers.")).toBeInTheDocument()
+  expect(posts).toEqual([
+    { name: 'Ann Smith', attending: 'yes', dietary: '' },
+    { name: 'Bo Smith', attending: 'no', dietary: '' },
+  ])
   vi.unstubAllGlobals()
 })
 
@@ -88,7 +127,7 @@ test('reserves a gift and gives to the honeymoon fund', async () => {
   fireEvent.click(screen.getByRole('button', { name: '£10 less' }))
   expect(amount).toHaveValue('65')
 
-  fireEvent.click(screen.getByRole('button', { name: 'Give this' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Give' }))
   const dialog = within(screen.getByRole('dialog', { name: '£65 to the honeymoon' }))
   fireEvent.change(dialog.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann' } })
   fireEvent.change(dialog.getByRole('textbox', { name: 'Your email' }), { target: { value: 'ann@example.com' } })
