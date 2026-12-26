@@ -62,6 +62,7 @@ export interface components {
             name: string;
             /** @enum {string} */
             attending: "yes" | "no";
+            dietary?: string;
         };
     };
     responses: {

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
-import { calendarUrl, directionsUrl, spots } from './mapInfo'
-import { RouteMap } from './RouteMap'
+import { gifts, questions } from './content'
+import { calendarUrl, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
 import { ScrollChevron } from './ScrollChevron'
 import { Timeline } from './Timeline'
+import { useWalk } from './useWalk'
 // Only the latin subset: every character on the page is in it.
-import '@fontsource/cormorant-garamond/latin-400.css'
-import '@fontsource/cormorant-garamond/latin-500.css'
-import '@fontsource/cormorant-garamond/latin-400-italic.css'
-import '@fontsource/caveat/latin-500.css'
+import '@fontsource/sorts-mill-goudy/latin-400.css'
+import '@fontsource/sorts-mill-goudy/latin-400-italic.css'
+import '@fontsource/pinyon-script/latin-400.css'
 import './App.css'
 
 const REAL_SITE = 'https://katieanded.com'
@@ -35,6 +35,9 @@ function App() {
     void realSiteUrl().then(setRealSite)
   }, [])
   const heroRef = useRef<HTMLElement>(null)
+  const walkRef = useRef<HTMLDivElement>(null)
+  const printsRef = useRef<HTMLDivElement>(null)
+  useWalk(walkRef, printsRef)
 
   // Close the work-in-progress banner for good once the hero has scrolled out of view.
   useEffect(() => {
@@ -73,49 +76,89 @@ function App() {
       )}
 
       <header className="hero" data-section ref={heroRef}>
-        <img
-          className="church"
-          src={art('hero/church')}
-          alt="Watercolour drawing of St James' Church, Shere"
-          fetchPriority="high"
-        />
-        <h1 className="names">Katie &amp; Ed&apos;s Wedding</h1>
-        <p className="sub">
-          <a className="churchlink" href={spots.church.href} target="_blank" rel="noopener noreferrer">
+        <div className="scene">
+          <img
+            className="church"
+            src={art('hero/church')}
+            alt="Katie's watercolour of the church spire at Shere rising behind autumn trees"
+            fetchPriority="high"
+          />
+          <img className="dolly" src={art('dolly/sitting')} alt="Dolly sitting outside the church, looking at you" />
+        </div>
+        <h1 className="names">Edward &amp; Katie</h1>
+        <p className="when">
+          <a className="datelink" href={calendarUrl} target="_blank" rel="noopener noreferrer">
+            Saturday 16th October 2027
+          </a>
+        </p>
+        <p className="where">
+          <a className="churchlink" href={churchUrl} target="_blank" rel="noopener noreferrer">
             St James&apos; Church, Shere
           </a>
         </p>
-        <p>
-          <a className="datelink" href={calendarUrl} target="_blank" rel="noopener noreferrer">
-            Saturday, 16th October 2027
-          </a>
-        </p>
+        <div className="trail" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <img key={i} src={art(`paws/paw-${i}`)} alt="" />
+          ))}
+        </div>
       </header>
 
-      <section data-section>
-        <h2>The day</h2>
-        <Timeline />
-      </section>
+      {/* Dolly's paw prints walk down the margins of everything below the hero. */}
+      <div className="walk" ref={walkRef}>
+        <div className="prints" ref={printsRef} aria-hidden="true" />
 
-      <section data-section>
-        <h2>The map</h2>
-        <RouteMap />
-        <p className="maptext">
-          <a className="cta" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-            Click here for directions
-          </a>
-        </p>
-      </section>
+        <section className="day" data-section>
+          <h2 className="sky">The day</h2>
+          <Timeline />
+        </section>
 
-      <section data-section>
-        <h2>RSVP</h2>
-        <RsvpForm />
-      </section>
+        <section data-section>
+          <h2 className="peach letters" aria-label="RSVP">
+            <span aria-hidden="true">
+              <i>R</i>
+              <i>S</i>
+              <i>V</i>
+              <i>P</i>
+            </span>
+          </h2>
+          <div className="reply">
+            <img className="dolly" src={art('dolly/peeking')} alt="Dolly peeking over the RSVP card" />
+            <RsvpForm />
+          </div>
+        </section>
 
-      <footer className="end" data-section>
-        <p className="closing">We can&apos;t wait to see you all!</p>
-        <img className="dance" src={art('couple/dancing')} alt="Drawing of a groom and bride dancing" />
-      </footer>
+        <section data-section>
+          <h2 className="sage">Gift list</h2>
+          <p className="note">These are example ideas. Our list is still to be chosen.</p>
+          <ul className="registry">
+            {gifts.map(([name, why]) => (
+              <li key={name}>
+                <strong>{name}</strong>
+                <span>{why}</span>
+              </li>
+            ))}
+          </ul>
+          <img className="dolly bowed" src={art('dolly/gift-bow')} alt="Dolly wearing a gift bow" />
+        </section>
+
+        <section data-section>
+          <h2 className="ochre">Questions</h2>
+          {questions.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </section>
+
+        <footer className="end" data-section>
+          <h2 className="peach">We can&apos;t wait to see you.</h2>
+          <div className="woods">
+            <img className="trees" src={art('footer/trees')} alt="" />
+            <img className="dolly" src={art('dolly/looking')} alt="Dolly looking up" />
+          </div>
+        </footer>
+      </div>
 
       <ScrollChevron />
     </main>

@@ -1,13 +1,11 @@
 import { art } from './artwork'
-import { events } from './timeline'
 
 test('every drawn asset the page uses has an artwork file', () => {
   const names = [
     'hero/church',
-    'background/paper',
-    'couple/dancing',
-    ...events.map((e) => `timeline/${e.icon}`),
-    ...['map', 'route', 'church', 'venue', 'bus', 'house', 'tree'].map((n) => `map/${n}`),
+    'footer/trees',
+    ...['sitting', 'gift-bow', 'peeking', 'looking', 'bowing'].map((n) => `dolly/${n}`),
+    ...[0, 1, 2, 3].map((i) => `paws/paw-${i}`),
   ]
   for (const name of names) expect(art(name)).toBeTruthy()
 })
