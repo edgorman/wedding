@@ -52,18 +52,6 @@ test('the work-in-progress banner closes once the hero has scrolled away', () =>
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
 
-test('the scroll chevron scrolls down and hides at the bottom of the page', () => {
-  const height = vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(5000)
-  window.scrollTo = vi.fn()
-  render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Scroll down' }))
-  expect(window.scrollTo).toHaveBeenCalledWith({ top: window.innerHeight, behavior: 'smooth' })
-  height.mockReturnValue(100)
-  fireEvent.scroll(window)
-  expect(screen.queryByRole('button', { name: 'Scroll down' })).not.toBeInTheDocument()
-  height.mockRestore()
-})
-
 test('sends a guest\'s RSVP', async () => {
   const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }))
   vi.stubGlobal('fetch', fetchMock)

@@ -97,21 +97,18 @@ details[open] summary::after { content: "\2013"; }
 details p { padding: 0 0 18px; color: var(--soft); }
 
 .walk > .end { text-align: center; padding-bottom: 72px; }
+/* No stacking context here, or the trees cannot multiply into the paper and show a white box. */
+.walk > .end { z-index: auto; }
 .end h2 { margin-bottom: 8px; }
 .woods { position: relative; max-width: 640px; margin: 0 auto; }
 .trees { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.woods .dolly { position: absolute; width: 22%; left: 39%; bottom: -5%; }
+.woods .dolly { position: absolute; width: 30%; left: 35%; bottom: -3%; }
 
 .wip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(calc(100vw - 32px), 52rem); z-index: 20; box-shadow: 0 2px 8px rgba(59,58,54,.12); display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding: .6rem .6rem .6rem 1rem; border: 1.5px dashed var(--accent); border-radius: 6px; background: #f4f2ed; color: var(--ink); font-size: 1.05rem; }
 .wip a { color: var(--accent); }
 .wip strong { font-weight: 500; color: var(--accent); letter-spacing: .04em; }
 .wip-x { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .wip-x:hover, .wip-x:focus-visible { background: rgba(138,106,79,.18); outline: none; }
-/* Fixed chevron, bottom right: scrolls down a screen or to the next section. */
-.more { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 30; width: 3rem; height: 3rem; padding: 0; border: 1.5px solid var(--accent); border-radius: 50%; background: #f4f2ed; color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(59,58,54,.15); }
-.more svg { width: 1.5rem; height: 1.5rem; }
-.more:hover, .more:focus-visible { background: #fff; }
-.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 
 @media (max-width: 880px) {
