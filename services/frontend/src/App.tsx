@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
-import { gifts, questions } from './content'
+import { questions } from './content'
+import { GiftList } from './GiftList'
 import { calendarUrl, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
 import { Timeline } from './Timeline'
@@ -128,15 +129,7 @@ function App() {
 
         <section>
           <h2 className="sage">Gift list</h2>
-          <p className="note">These are example ideas. Our list is still to be chosen.</p>
-          <ul className="registry">
-            {gifts.map(([name, why]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{why}</span>
-              </li>
-            ))}
-          </ul>
+          <GiftList />
           <img className="dolly bowed" src={art('dolly/gift-bow')} alt="Dolly wearing a gift bow" />
         </section>
 

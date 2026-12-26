@@ -12,7 +12,7 @@ flowchart LR
   end
   subgraph gcp["GCP project edward-katie-wedding, holding every environment"]
     backend["Cloud Run: backend-{env}<br/>(services/backend/cmd/backend)"]
-    firestore[("Firestore<br/>rsvps")]
+    firestore[("Firestore<br/>rsvps, gifts")]
   end
   ci["GitHub Actions"]
   browser -->|"/, /api/*"| worker
@@ -27,7 +27,7 @@ flowchart LR
 | Path | What |
 | --- | --- |
 | `services/frontend` | The wedding page (Vite/React) and its Worker |
-| `services/backend` | Go API for RSVPs, on Cloud Run |
+| `services/backend` | Go API for RSVPs and gifts, on Cloud Run |
 | `packages/api` | OpenAPI contract both services generate from |
 | `infrastructure` | Terraform for the shared root, staging and prod |
 | `.github` | PR checks, staging deploy on merge, release PR and promotion to prod |
@@ -38,6 +38,10 @@ Every merge to `main` deploys to staging (`dev.katieanded.com`), except the rele
 ## Reading the RSVPs
 
 In the Google Cloud console, open **Firestore**, pick the `prod` database, then the `rsvps` collection.
+
+## Gifts
+
+Each claim is emailed to the couple with a link that releases it. The claims are in the `gifts` collection, and the list stays closed until the mail account is set up ([getting started](docs/getting-started.md#gift-emails)).
 
 ## Licence
 

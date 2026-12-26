@@ -44,6 +44,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which gifts are taken.
+         * @description Gift ids only; nothing about who claimed them.
+         */
+        get: operations["listGifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gifts/{gift}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say a gift has been paid for.
+         * @description Reserves the gift and emails the couple. The honeymoon fund is never reserved.
+         */
+        post: operations["createGiftClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gifts/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The page behind the emailed link, asking before it releases a claim. */
+        get: operations["showGiftReset"];
+        put?: never;
+        /** Release a claim, putting the gift back on the list. */
+        post: operations["resetGift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -63,6 +121,17 @@ export interface components {
             /** @enum {string} */
             attending: "yes" | "no";
             dietary?: string;
+        };
+        GiftListResponse: {
+            /** @description Whether gifts can be claimed yet. */
+            open: boolean;
+            reserved: string[];
+        };
+        GiftClaimRequest: {
+            name: string;
+            email: string;
+            /** @description Pounds, for the honeymoon fund. */
+            amount?: number;
         };
     };
     responses: {
@@ -123,6 +192,100 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listGifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of the gift list. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftListResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createGiftClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gift: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiftClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description The claim is stored and the couple told. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    showGiftReset: {
+        parameters: {
+            query: {
+                claim: string;
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A confirmation page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    resetGift: {
+        parameters: {
+            query: {
+                claim: string;
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The claim is gone. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
             };
             default: components["responses"]["Error"];
         };

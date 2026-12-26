@@ -28,7 +28,7 @@ func (f *fakeRsvpRepository) Create(_ context.Context, x entity.Rsvp) error {
 
 func post(rsvps *fakeRsvpRepository, body string) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
-	handler := New(Config{Logger: slog.New(slog.DiscardHandler)}, rsvps).Handler()
+	handler := New(Config{Logger: slog.New(slog.DiscardHandler)}, rsvps, nil, nil).Handler()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/rsvps", strings.NewReader(body)))
 	return rec
 }

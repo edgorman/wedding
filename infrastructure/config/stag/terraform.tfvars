@@ -3,3 +3,5 @@ gcp_region     = "europe-west1"
 environment    = "stag"
 
 alert_notification_emails = []
+
+site_url = "https://dev.katieanded.com"

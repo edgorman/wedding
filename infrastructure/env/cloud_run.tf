@@ -63,8 +63,25 @@ resource "google_cloud_run_v2_service" "service" {
         name  = "FIRESTORE_DATABASE"
         value = var.environment
       }
+
+      env {
+        name  = "SITE_URL"
+        value = var.site_url
+      }
+
+      env {
+        name = "GIFT_MAIL"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.gift_mail.secret_id
+            version = "latest"
+          }
+        }
+      }
     }
   }
+
+  depends_on = [google_secret_manager_secret_version.gift_mail, google_secret_manager_secret_iam_member.gift_mail_runtime]
 
   lifecycle {
     ignore_changes = [

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 
 test('renders the painting and wedding details', () => {
@@ -24,6 +24,7 @@ test('shows the gift list and the questions', () => {
   render(<App />)
   expect(screen.getByRole('heading', { name: 'Gift list' })).toBeInTheDocument()
   expect(screen.getByText('Honeymoon fund')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Reserve' })).not.toBeInTheDocument()
   expect(screen.getByText('Will Dolly be there?')).toBeInTheDocument()
 })
 
@@ -65,5 +66,34 @@ test('sends a guest\'s RSVP', async () => {
   expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
   const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/rsvps')!
   expect(JSON.parse(String(init!.body))).toEqual({ name: 'Ann Smith', attending: 'yes', dietary: 'Vegan' })
+  vi.unstubAllGlobals()
+})
+
+test('reserves a gift and gives to the honeymoon fund', async () => {
+  const posts: [string, unknown][] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/gifts') return Response.json({ open: true, reserved: ['blanket'] })
+      if (init?.method === 'POST') posts.push([url, JSON.parse(String(init.body))])
+      return new Response(null, { status: 204 })
+    }),
+  )
+  render(<App />)
+  expect(await screen.findByText('Reserved')).toBeInTheDocument()
+  const amount = screen.getByRole('textbox', { name: 'Amount in pounds' })
+  fireEvent.click(screen.getByRole('button', { name: '£10 more' }))
+  expect(amount).toHaveValue('60')
+  fireEvent.change(amount, { target: { value: '7a5' } })
+  fireEvent.click(screen.getByRole('button', { name: '£10 less' }))
+  expect(amount).toHaveValue('65')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Give this' }))
+  const dialog = within(screen.getByRole('dialog', { name: '£65 to the honeymoon' }))
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann' } })
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Your email' }), { target: { value: 'ann@example.com' } })
+  fireEvent.click(dialog.getByRole('button', { name: 'I have paid for this' }))
+  expect(await dialog.findByText(/Thank you/)).toBeInTheDocument()
+  expect(posts).toEqual([['/api/gifts/honeymoon/claims', { name: 'Ann', email: 'ann@example.com', amount: 65 }]])
   vi.unstubAllGlobals()
 })

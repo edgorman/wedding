@@ -61,3 +61,9 @@ variable "alert_client_error_count_threshold" {
   type        = number
   default     = 100
 }
+
+variable "site_url" {
+  description = "Public address of the site, for links the backend emails"
+  type        = string
+  default     = ""
+}
