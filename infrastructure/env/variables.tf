@@ -62,6 +62,16 @@ variable "alert_client_error_count_threshold" {
   default     = 100
 }
 
+variable "mail_secret_version" {
+  description = "Version of the mail secret the backend reads. 1 is the empty one Terraform writes."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[1-9][0-9]*$", var.mail_secret_version))
+    error_message = "Pin a version number, not latest."
+  }
+}
+
 variable "site_url" {
   description = "Public address of the site, for links the backend emails"
   type        = string
