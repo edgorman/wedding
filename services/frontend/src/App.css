@@ -111,6 +111,7 @@ div.rsvp { justify-items: center; text-align: center; }
 .claim h3 { font-size: 26px; margin-bottom: 8px; }
 .claim form { display: grid; gap: 14px; }
 .claim label { display: block; text-align: left; }
+.claim form > label:first-of-type { margin-top: 12px; }
 .claim input { display: block; width: 100%; font: inherit; border: 0; border-bottom: 2px dotted var(--ink); background: transparent; padding: 4px 0; }
 .link { margin-top: 12px; border: 0; background: none; font: 17px var(--display); text-decoration: underline; color: var(--ink); cursor: pointer; }
 .bowed { width: 180px; margin: 30px auto 0; }
