@@ -26,3 +26,17 @@ The GitHub apps [Settings](https://github.com/apps/settings), [Renovate](https:/
 ## Ship to production
 
 Merging to `main` keeps staging current and keeps a release PR open. Merging that PR promotes the same image and bundle to production ([6](decisions/0006-releases-and-deploys.md)). A PR that changes infrastructure holds the `infrastructure / applied` check until an admin comments `/apply` ([5](decisions/0005-ci.md)).
+
+## Emails
+
+RSVPs and gift claims are mailed from the wedding's Gmail account. Once the infrastructure is applied, do this for each environment (`stag`, `prod`):
+
+1. On that Google account, turn on 2-Step Verification, then create an [app password](https://myaccount.google.com/apppasswords).
+2. Store it with the addresses to tell, typing over the examples:
+
+   ```sh
+   printf '%s' '{"address":"wedding@example.com","password":"abcdabcdabcdabcd","to":["one@example.com","two@example.com"]}' |
+     gcloud secrets versions add mail-prod --data-file=- --project=edward-katie-wedding
+   ```
+
+3. The backend reads it as it starts, so it applies from the next deploy.

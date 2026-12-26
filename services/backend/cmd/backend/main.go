@@ -15,7 +15,9 @@ import (
 	fs "cloud.google.com/go/firestore"
 
 	"github.com/edgorman/wedding/services/backend/internal/logging"
+	"github.com/edgorman/wedding/services/backend/internal/repository"
 	"github.com/edgorman/wedding/services/backend/internal/repository/firestore"
+	"github.com/edgorman/wedding/services/backend/internal/repository/gmail"
 	"github.com/edgorman/wedding/services/backend/internal/service"
 )
 
@@ -49,7 +51,19 @@ func run(ctx context.Context) error {
 	}
 	defer client.Close()
 
-	api := service.New(service.Config{Environment: environment, Commit: commit}, firestore.NewRsvpRepository(client))
+	mail, err := gmail.New(os.Getenv("MAIL"))
+	if err != nil {
+		// A bad secret closes RSVPs and the gift list; the page still loads.
+		slog.Error("mail is not set up", "error", err)
+	}
+	// A nil *gmail.Mailer in the interface would not compare equal to nil.
+	var mailer repository.Mailer
+	if mail != nil {
+		mailer = mail
+	}
+
+	config := service.Config{Environment: environment, Commit: commit, SiteURL: os.Getenv("SITE_URL")}
+	api := service.New(config, firestore.NewGiftRepository(client), mailer)
 
 	server := &http.Server{
 		Addr:              ":" + port,

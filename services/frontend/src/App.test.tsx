@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 
 test('renders the painting and wedding details', () => {
   render(<App />)
   expect(screen.getByRole('img', { name: /watercolour of the church spire/ })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Edward & Katie' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Katie & Edward' })).toBeInTheDocument()
   const church = screen.getByRole('link', { name: "St James' Church, Shere" })
   expect(church).toHaveAttribute('href', expect.stringContaining('maps.app.goo.gl'))
   const date = screen.getByRole('link', { name: 'Saturday 16th October 2027' })
@@ -16,12 +16,15 @@ test('shows the day timeline, with Dolly at the cake', () => {
   expect(screen.getByRole('heading', { name: 'The day' })).toBeInTheDocument()
   expect(screen.getByText('Did someone say open bar?')).toBeInTheDocument()
   expect(screen.getByRole('img', { name: /bowing at the word cake/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: 'See FAQ for how to get here' }))
+  expect(document.getElementById('parking')).toHaveAttribute('open')
 })
 
 test('shows the gift list and the questions', () => {
   render(<App />)
   expect(screen.getByRole('heading', { name: 'Gift list' })).toBeInTheDocument()
   expect(screen.getByText('Honeymoon fund')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Reserve' })).not.toBeInTheDocument()
   expect(screen.getByText('Will Dolly be there?')).toBeInTheDocument()
 })
 
@@ -57,11 +60,81 @@ test('sends a guest\'s RSVP', async () => {
   vi.stubGlobal('fetch', fetchMock)
   render(<App />)
   fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
-  fireEvent.click(screen.getByRole('radio', { name: "Yes, we'll be there" }))
+  fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
   fireEvent.change(screen.getByRole('textbox', { name: 'Anything we should know about food?' }), { target: { value: 'Vegan' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVP' }))
   expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
   const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/rsvps')!
   expect(JSON.parse(String(init!.body))).toEqual({ name: 'Ann Smith', attending: 'yes', dietary: 'Vegan' })
+  vi.unstubAllGlobals()
+})
+
+test('sends answers for several people, and never leaves the form empty', async () => {
+  const posts: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/rsvps') posts.push(JSON.parse(String(init!.body)))
+      return new Response(null, { status: 204 })
+    }),
+  )
+  render(<App />)
+  const type = (name: string) => fireEvent.change(screen.getByRole('textbox', { name: /(Your|Their) name/ }), { target: { value: name } })
+  const answer = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
+  const add = () => fireEvent.click(screen.getByRole('button', { name: 'Add another person' }))
+
+  expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+  type('Ann Smith')
+  add()
+  type('Bo Smith')
+  answer(/No, sorry/)
+
+  // Ann's answer is unfinished, so sending goes back to her tab.
+  fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
+  expect(screen.getByRole('textbox', { name: 'Their name' })).toHaveValue('Ann Smith')
+  expect(posts).toEqual([])
+  answer(/Yes, they/)
+
+  for (let i = 0; i < 8; i++) add()
+  expect(screen.queryByRole('button', { name: 'Add another person' })).not.toBeInTheDocument()
+  for (let i = 10; i > 2; i--) fireEvent.click(screen.getByRole('button', { name: `Remove Person ${i}` }))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
+  expect(await screen.findByText("Thank you, we've got your answers.")).toBeInTheDocument()
+  expect(posts).toEqual([
+    { name: 'Ann Smith', attending: 'yes', dietary: '' },
+    { name: 'Bo Smith', attending: 'no', dietary: '' },
+  ])
+  vi.unstubAllGlobals()
+})
+
+test('reserves a gift and gives to the honeymoon fund', async () => {
+  const posts: [string, unknown][] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/gifts') return Response.json({ open: true, reserved: ['blanket'] })
+      if (init?.method === 'POST') posts.push([url, JSON.parse(String(init.body))])
+      return new Response(null, { status: 204 })
+    }),
+  )
+  render(<App />)
+  expect(await screen.findByText('Reserved')).toBeInTheDocument()
+  expect(screen.getByText('Picnic blanket').closest('li')).toBe(document.querySelector('.registry li:last-child'))
+  const amount = screen.getByRole('textbox', { name: 'Amount in pounds' })
+  fireEvent.click(screen.getByRole('button', { name: '£10 more' }))
+  expect(amount).toHaveValue('60')
+  fireEvent.change(amount, { target: { value: '7a5' } })
+  fireEvent.click(screen.getByRole('button', { name: '£10 less' }))
+  expect(amount).toHaveValue('65')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Give' }))
+  const dialog = within(screen.getByRole('dialog', { name: '£65 to the honeymoon' }))
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann' } })
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Your email' }), { target: { value: 'ann@example.com' } })
+  fireEvent.change(dialog.getByRole('textbox', { name: 'Your message (optional)' }), { target: { value: 'Have fun!' } })
+  fireEvent.click(dialog.getByRole('button', { name: 'I have paid for this' }))
+  expect(await dialog.findByText(/Thank you/)).toBeInTheDocument()
+  expect(posts).toEqual([['/api/gifts/honeymoon/claims', { name: 'Ann', email: 'ann@example.com', amount: 65, message: 'Have fun!' }]])
   vi.unstubAllGlobals()
 })

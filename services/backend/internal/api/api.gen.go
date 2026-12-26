@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"compress/flate"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oapi-codegen/runtime"
 )
 
 // Defines values for RsvpRequestAttending.
@@ -40,6 +42,24 @@ func (e RsvpRequestAttending) Valid() bool {
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	Error string `json:"error"`
+}
+
+// GiftClaimRequest defines model for GiftClaimRequest.
+type GiftClaimRequest struct {
+	// Amount Pounds, for the honeymoon fund.
+	Amount *int   `json:"amount,omitempty"`
+	Email  string `json:"email"`
+
+	// Message A note to the couple.
+	Message *string `json:"message,omitempty"`
+	Name    string  `json:"name"`
+}
+
+// GiftListResponse defines model for GiftListResponse.
+type GiftListResponse struct {
+	// Open Whether gifts can be claimed yet.
+	Open     bool     `json:"open"`
+	Reserved []string `json:"reserved"`
 }
 
 // HealthResponse defines model for HealthResponse.
@@ -66,15 +86,42 @@ type Error = ErrorResponse
 // Health defines model for Health.
 type Health = HealthResponse
 
+// ShowGiftResetParams defines parameters for ShowGiftReset.
+type ShowGiftResetParams struct {
+	Claim string `form:"claim" json:"claim"`
+	Token string `form:"token" json:"token"`
+}
+
+// ResetGiftParams defines parameters for ResetGift.
+type ResetGiftParams struct {
+	Claim string `form:"claim" json:"claim"`
+	Token string `form:"token" json:"token"`
+}
+
+// CreateGiftClaimJSONRequestBody defines body for CreateGiftClaim for application/json ContentType.
+type CreateGiftClaimJSONRequestBody = GiftClaimRequest
+
 // CreateRsvpJSONRequestBody defines body for CreateRsvp for application/json ContentType.
 type CreateRsvpJSONRequestBody = RsvpRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ListGifts Which gifts are taken.
+	// (GET /gifts)
+	ListGifts(w http.ResponseWriter, r *http.Request)
+	// ShowGiftReset The page behind the emailed link, asking before it releases a claim.
+	// (GET /gifts/reset)
+	ShowGiftReset(w http.ResponseWriter, r *http.Request, params ShowGiftResetParams)
+	// ResetGift Release a claim, putting the gift back on the list.
+	// (POST /gifts/reset)
+	ResetGift(w http.ResponseWriter, r *http.Request, params ResetGiftParams)
+	// CreateGiftClaim Say a gift has been paid for.
+	// (POST /gifts/{gift}/claims)
+	CreateGiftClaim(w http.ResponseWriter, r *http.Request, gift string)
 	// GetHealth Liveness and build information, for the GCP uptime check.
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
-	// CreateRsvp Record whether a guest is coming.
+	// CreateRsvp Tell the couple whether a guest is coming.
 	// (POST /rsvps)
 	CreateRsvp(w http.ResponseWriter, r *http.Request)
 }
@@ -87,6 +134,138 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// ListGifts operation middleware
+func (siw *ServerInterfaceWrapper) ListGifts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGifts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ShowGiftReset operation middleware
+func (siw *ServerInterfaceWrapper) ShowGiftReset(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ShowGiftResetParams
+
+	// ------------- Required query parameter "claim" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "claim", r.URL.Query(), &params.Claim, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "claim"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "claim", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "token" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "token", r.URL.Query(), &params.Token, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "token"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ShowGiftReset(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResetGift operation middleware
+func (siw *ServerInterfaceWrapper) ResetGift(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ResetGiftParams
+
+	// ------------- Required query parameter "claim" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "claim", r.URL.Query(), &params.Claim, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "claim"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "claim", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "token" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "token", r.URL.Query(), &params.Token, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "token"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResetGift(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateGiftClaim operation middleware
+func (siw *ServerInterfaceWrapper) CreateGiftClaim(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "gift" -------------
+	var gift string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "gift", r.PathValue("gift"), &gift, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "gift", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateGiftClaim(w, r, gift)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Request) {
@@ -238,6 +417,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/health", wrapper.GetHealth)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/rsvps", wrapper.CreateRsvp)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/gifts", wrapper.ListGifts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/gifts/{gift}/claims", wrapper.CreateGiftClaim)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/gifts/reset", wrapper.ShowGiftReset)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/gifts/reset", wrapper.ResetGift)
 
 	return m
 }
@@ -247,18 +430,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rFVPb/s2DP0qArfDBri2f+128a0rhq5AMRTBgB2WAlUkJlZr/ZlIpwsKf/dBspM2v7jIpTfZpB/fIx/l",
-	"N1DeBu/QMUHzBhEpeEeYH36P0cd0UN4xOk5HGUJnlGTjXfVM3qV3pFq0Mp1+jLiGBn6o3lGrMUpVRltM",
-	"+DAMQwEaSUUTEhg08FeLIuK/PRKLV0ki4ron1CUMBfyBsuP2y7iMcOfIEMatUSgMiT6UkJImgEN3DhDN",
-	"G4ToA0Y2Y/Nw3zzeBYQGiKNxmwySRJqIGpp/prTHYp/mV8+o+F3y5wWUt9bwTIUC0G1N9M6im48TS+5p",
-	"NsTGIrG0IUXXPlrJ0ICWjBcpBMUZPRP0R6BjPsWe+JzmBW3DYrTAqWDJjE6noqm9rrep3g5TMefh8YRZ",
-	"Adogy7hL+Vb+d49ukzz0a13P5Dpp8bvEb3V9Tm7+qvhA7VRV+sS4tU/gpx5Ldo5SseAWxUqqF3Q6Gw9J",
-	"SKfz63XMntdCya4j8ZP2iiqNypDxjqq6ri8vZDAXe6zS6p/LpctD4C5x+Rt1YieuH+6ggC1GGhl8K+uy",
-	"Tup9QCeDgQauyrq8ggKC5Da3vWoPu7dBnlfRhzRuoVpUL8JKVi1Spt4Zxig78bScnLGEZgn+ZQlPJeSy",
-	"Me/vnYYGbpGnPS+OL6LLuv5sow95006PW9pbm+cO92aLDmns5ao3nRbGjbY23hVi7WPmeXvzcCRi3PYq",
-	"0jZkBsHTjPRrt/MOhZU7IR29YizFn37l9U4o6UREOc5vjFEer+A2+n7T5sD1w91pF24iSsa0CTB6DYl/",
-	"83r3ZZffxyUbjg3NscfhpPm/zA99lJVuR2Ifp4ta41r2HZ8f1/hzOZ7WApWPWry2yC1GIcUm/wwMCeWt",
-	"cZs0lWH4fwA=",
+	"5FdNb9s4EP0rxOwedgHVVtvdi/aULRbZAj0EboAckgClxZHFWiRVcuTEMPzfF0N9xLbkBkXS054sS+Tw",
+	"zbw3H9xB7kztLFoKkO3AY6idDRj//OO98/yQO0toiR9lXVc6l6SdnX8NzvK7kJdoJD/96rGADH6ZP1md",
+	"t1/DPFpbdPZhv98noDDkXtdsDDK4LlF4/NZgIPEgg/BYNAHVDPYJ/IuyovLVsLTmngMT0G90jkIH0dQz",
+	"4EWdgSE6g4lsB7V3NXrSbfCwDx5ta4QMAnltV9EIO6k9Kshuu2X3Sb/MLb9iTuzypS7oQyW1WbQxGR8h",
+	"jWvaSBxjv3KNVSERhfOCShSls7g1zllRNFbNIAEjH7VpDGRv0zRNEzDa9v8HJNoSrtAzFDRSV3yOkY+f",
+	"0K6YiXdpmpz6loDBEOQKx5guhHWEglxElLumrrBD0lv8c9KilQZPjn47sfAkrHFXD/xcdD/pQOcJdDXa",
+	"sR83JVKJXqx0QUHk0oolipxpQiW2SDMYDls6V6G0EKGxlhjaDjShCRPCGPZJ7+V25FGEc2BpyqkTWY9c",
+	"yp0xmibPRrvR3lmDdvp7IEnNGdjaYCBpav5aOG8kQQZKEr7hT/AcV53pQ0PHeJIe+JTPi7Cpz2cIEVrF",
+	"h3JGWlb4LWyRD7MO7kfIElAaSfrtieJ+gjSfoI294i3aFm4sv+uYPJa8zClm0lLma7Qq1ioMQloVXxc+",
+	"lkklcllVQfymXB7mCnMdtLNhnqbpuzey1m96WzOjfp/d2UgCVYzlBhWjExdXHyGBDfrQIng7S2cpe8+C",
+	"lLWGDN7P0tl7SKCWVMawz2N28NMKJ+oT557QKghnq+1fXBhKPkkuXUPioXRDPlGJhhOKKY1l/qOCDDht",
+	"L+MByXG/epemr9YhRvXhXI8gSShcEaPObotKB4o9S2Ehm4rOnTRAbztj214aY6L64KbUedlVGelRkFyj",
+	"bXtQG13ej3QQ4+MgfS7dA/uwiKuYGy8NEvoA2e0ONOP/1qDfQq9jiFGHQ7GSbzA5CNhI2NOGyK3R/pCh",
+	"+2eZJHykeUmmOqbw1NCIowtOl0JzUdLOilqu8OXkMPFsSSyx1F3GxVaDSlTarhMhw5olvcTCeRSahMcK",
+	"ZeAMbdUdQdQuTFAXKWPu/se0xTrHjvHwtXL2FUhbtAz0BCSiboiYpCFzuZYKZ+OLLouf0m3HP/t53Bud",
+	"7ck7Br7ArhIPVrkkR3GEw9FHXI8GM3bV4ga96Jv8uPZ98CgJh9HwjEK4ED/xumql9IO0xo76t1PbVy2p",
+	"RwPtfr8/hbUfKeqPM02wF0cg51ENja8NryBXqZdL5rPcCtmyWMoglohcQbTiyboTRzlcTCZbHUNtatIG",
+	"RV5ivhZGUl528qg0oZeV+HLXzUB3kN2BW9/BlzHzl0jdJWg66b7vXbf12L1PeoMWQzs1LBtdKcFTR1cr",
+	"n+4Plx+ujpzoXPdhU38nEy7s1lkUhmNowwP6VvPtMzPXV8yjO0HEYh11vJ7LAJ764OfI9HCgfJFCW39K",
+	"ucFWOZ2/r9B+sKoOQ/bQ3UmkWMXLsw4id0bbFRO13/83AA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

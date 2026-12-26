@@ -21,7 +21,12 @@ func (s *Service) CreateRsvp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := s.rsvps.Create(r.Context(), rsvp); err != nil {
+	// The email is the only record, so an answer that can't be sent is refused.
+	if s.mailer == nil {
+		writeError(w, http.StatusServiceUnavailable, "RSVPs are not open yet")
+		return
+	}
+	if err := s.mailer.SendRsvp(r.Context(), rsvp); err != nil {
 		s.internalError(w, r, err)
 		return
 	}

@@ -16,7 +16,7 @@ type wireHealth struct {
 }
 
 func TestHealth(t *testing.T) {
-	s := New(Config{Environment: "test", Commit: "abc123"}, &fakeRsvpRepository{})
+	s := New(Config{Environment: "test", Commit: "abc123"}, nil, nil)
 
 	rec := httptest.NewRecorder()
 	s.GetHealth(rec, httptest.NewRequest(http.MethodGet, "/health", nil))

@@ -17,15 +17,72 @@ paths:
   /rsvps:
     post:
       operationId: createRsvp
-      summary: Record whether a guest is coming.
-      description: Anyone may answer. Nobody can read the answers back through the API.
+      summary: Tell the couple whether a guest is coming.
+      description: Anyone may answer. The answer is emailed to the couple and not stored.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RsvpRequest' }
       responses:
-        '204': { description: The answer is stored. }
+        '204': { description: The couple have been emailed. }
+        default: { $ref: '#/components/responses/Error' }
+
+  /gifts:
+    get:
+      operationId: listGifts
+      summary: Which gifts are taken.
+      description: Gift ids only; nothing about who claimed them.
+      responses:
+        '200':
+          description: The state of the gift list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GiftListResponse' }
+        default: { $ref: '#/components/responses/Error' }
+
+  /gifts/{gift}/claims:
+    post:
+      operationId: createGiftClaim
+      summary: Say a gift has been paid for.
+      description: Reserves the gift and emails the couple. The honeymoon fund is never reserved.
+      parameters:
+        - { name: gift, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GiftClaimRequest' }
+      responses:
+        '204': { description: The claim is stored and the couple told. }
+        default: { $ref: '#/components/responses/Error' }
+
+  /gifts/reset:
+    get:
+      operationId: showGiftReset
+      summary: The page behind the emailed link, asking before it releases a claim.
+      parameters:
+        - { name: claim, in: query, required: true, schema: { type: string } }
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: A confirmation page.
+          content:
+            text/html:
+              schema: { type: string }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: resetGift
+      summary: Release a claim, putting the gift back on the list.
+      parameters:
+        - { name: claim, in: query, required: true, schema: { type: string } }
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The claim is gone.
+          content:
+            text/html:
+              schema: { type: string }
         default: { $ref: '#/components/responses/Error' }
 
 components:
@@ -62,3 +119,19 @@ components:
         name: { type: string, maxLength: 100 }
         attending: { type: string, enum: ['yes', 'no'] }
         dietary: { type: string, maxLength: 500 }
+    GiftListResponse:
+      type: object
+      required: [open, reserved]
+      properties:
+        open: { type: boolean, description: Whether gifts can be claimed yet. }
+        reserved:
+          type: array
+          items: { type: string }
+    GiftClaimRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string, maxLength: 100 }
+        email: { type: string, maxLength: 200 }
+        amount: { type: integer, minimum: 10, maximum: 10000, description: 'Pounds, for the honeymoon fund.' }
+        message: { type: string, maxLength: 500, description: 'A note to the couple.' }

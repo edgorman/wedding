@@ -17,6 +17,11 @@ function title(what: string) {
   )
 }
 
+// A question starts closed, so open it on the way there.
+function openQuestion(hash: string) {
+  document.querySelector(hash)?.setAttribute('open', '')
+}
+
 export function Timeline() {
   return (
     <ol className="days">
@@ -24,7 +29,17 @@ export function Timeline() {
         <li key={e.time}>
           <p className="time">{e.time}</p>
           <h3>{title(e.what)}</h3>
-          <p>{e.where}</p>
+          <p>
+            {e.where}
+            {e.link && (
+              <>
+                {e.where && ' '}
+                <a href={e.link.href} onClick={() => openQuestion(e.link!.href)}>
+                  {e.link.text}
+                </a>
+              </>
+            )}
+          </p>
         </li>
       ))}
     </ol>

@@ -11,16 +11,20 @@ import (
 type Config struct {
 	Environment string
 	Commit      string
-	Logger      *slog.Logger
+	// SiteURL is where the emailed reset links point.
+	SiteURL string
+	Logger  *slog.Logger
 }
 
 type Service struct {
 	cfg   Config
-	rsvps repository.RsvpRepository
+	gifts repository.GiftRepository
+	// mailer is nil until the mail secret is filled in.
+	mailer repository.Mailer
 }
 
-func New(cfg Config, rsvps repository.RsvpRepository) *Service {
-	return &Service{cfg: cfg, rsvps: rsvps}
+func New(cfg Config, gifts repository.GiftRepository, mailer repository.Mailer) *Service {
+	return &Service{cfg: cfg, gifts: gifts, mailer: mailer}
 }
 
 func (s *Service) logger() *slog.Logger {

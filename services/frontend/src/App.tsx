@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
-import { gifts, questions } from './content'
+import { questions } from './content'
+import { GiftList } from './GiftList'
 import { calendarUrl, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
 import { Timeline } from './Timeline'
@@ -84,7 +85,7 @@ function App() {
           />
           <img className="dolly" src={art('dolly/sitting')} alt="Dolly sitting outside the church, looking at you" />
         </div>
-        <h1 className="names">Edward &amp; Katie</h1>
+        <h1 className="names">Katie &amp; Edward</h1>
         <p className="when">
           <a className="datelink" href={calendarUrl} target="_blank" rel="noopener noreferrer">
             Saturday 16th October 2027
@@ -128,22 +129,14 @@ function App() {
 
         <section>
           <h2 className="sage">Gift list</h2>
-          <p className="note">These are example ideas. Our list is still to be chosen.</p>
-          <ul className="registry">
-            {gifts.map(([name, why]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{why}</span>
-              </li>
-            ))}
-          </ul>
+          <GiftList />
           <img className="dolly bowed" src={art('dolly/gift-bow')} alt="Dolly wearing a gift bow" />
         </section>
 
         <section>
           <h2 className="ochre">Questions</h2>
           {questions.map(([question, answer]) => (
-            <details key={question}>
+            <details key={question} id={question === 'Where can I park?' ? 'parking' : undefined}>
               <summary>{question}</summary>
               <p>{answer}</p>
             </details>

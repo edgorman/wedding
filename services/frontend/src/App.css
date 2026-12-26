@@ -62,6 +62,7 @@ img.dolly { display: block; height: auto; }
 .days { list-style: none; margin: 0 auto; padding: 0; max-width: 600px; text-align: center; }
 .days li { padding-bottom: 34px; }
 .days h3 { font-size: 30px; }
+.days a { color: var(--accent); }
 .time { font-style: italic; color: var(--accent); font-size: 17px; }
 .cake { position: relative; display: inline-block; }
 .cake .dolly { position: absolute; left: calc(100% + 6px); bottom: .15em; width: 82px; }
@@ -78,13 +79,45 @@ img.dolly { display: block; height: auto; }
 .cta { font: 400 22px var(--display); color: #fff; background: var(--accent); border: 1.5px solid var(--ink); border-radius: 30px 26px 32px 24px; padding: 10px 34px; justify-self: center; cursor: pointer; }
 button.cta:disabled { opacity: .5; cursor: default; }
 div.rsvp { justify-items: center; text-align: center; }
+.rsvp .hint { margin: 0; font-style: italic; color: var(--soft); text-align: center; }
+.guest { display: grid; gap: 22px; }
+.guest[hidden] { display: none; }
+/* Keeps each line close under its label, with the space after it. */
+.guest input:not([type=radio]) { line-height: 1.1; padding: 0 0 2px; margin-bottom: 10px; }
+.guest input.food:not([type=radio]) { font-size: 17px; margin-top: 10px; }
+.guests { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.guests li { display: flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.guests button { font: 18px var(--display); color: var(--ink); background: #fff; border: 0; padding: 4px 10px; cursor: pointer; }
+.guests .on button { color: #fff; background: var(--accent); }
+.send { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+.cta.add { color: var(--ink); background: #fff; font-size: 18px; padding: 8px 20px; }
 [role=alert] { text-align: center; }
 
 .note { text-align: center; font-style: italic; color: var(--soft); margin: -24px 0 20px; }
 .registry { list-style: none; margin: 0; padding: 0; }
-.registry li { padding: 14px 0; border-bottom: 3px dotted var(--line); }
+.registry li { position: relative; padding: 14px 0; border-bottom: 3px dotted var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.registry .what { flex: 1 1 180px; }
 .registry strong { display: block; font-weight: 400; font-size: 24px; }
-.registry span { color: var(--soft); }
+.registry .what span { color: var(--soft); }
+.registry a, .claim a { display: block; color: var(--accent); }
+.claim p a { display: inline; }
+.registry .taken .what { opacity: .5; }
+.cta.reserve { font-size: 18px; padding: 5px 20px; }
+.fund { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fund label { font-size: 20px; }
+.fund input { width: 4.2em; font: inherit; text-align: center; color: inherit; background: transparent; border: 0; border-bottom: 2px dotted var(--ink); }
+.step { width: 52px; height: 30px; padding: 0; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: 22px/1 var(--display); cursor: pointer; }
+/* A red rubber stamp, its ink broken up by noise. */
+.stamp { position: absolute; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; color: #b3261e; border: 3px double #b3261e; border-radius: 8px; padding: 2px 14px; font-weight: 700; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; rotate: -9deg; mix-blend-mode: multiply; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.claim { width: min(92vw, 420px); border: 1.5px solid var(--ink); border-radius: 8px; padding: 26px 24px; background: var(--paper); color: var(--ink); text-align: center; }
+.claim::backdrop { background: rgba(29, 26, 24, .45); }
+.claim h3 { font-size: 26px; margin-bottom: 8px; }
+.claim form { display: grid; gap: 14px; }
+.claim label { display: block; text-align: left; }
+.claim form > p:first-child { margin: 0 0 6px; }
+.claim textarea { display: block; width: 100%; font: inherit; color: inherit; border: 0; border-bottom: 2px dotted var(--ink); background: transparent; padding: 4px 0; resize: vertical; }
+.claim input { display: block; width: 100%; font: inherit; border: 0; border-bottom: 2px dotted var(--ink); background: transparent; padding: 4px 0; }
+.link { margin-top: 12px; border: 0; background: none; font: 17px var(--display); text-decoration: underline; color: var(--ink); cursor: pointer; }
 .bowed { width: 180px; margin: 30px auto 0; }
 
 :focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }

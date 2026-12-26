@@ -5,19 +5,19 @@ Feature: RSVPs
     Scenario Outline: Answering
       When a guest answers "<answer>" as "Ann Smith"
       Then the response is 204
-      And "Ann Smith" is recorded as <recorded>
+      And the couple are told "Ann Smith" is <told>
 
       Examples:
-        | answer | recorded   |
+        | answer | told       |
         | yes    | coming     |
         | no     | not coming |
 
   Rule: RSVP-2 An answer needs a name and a yes or no
 
-    Scenario Outline: An incomplete answer is refused and nothing is stored
+    Scenario Outline: An incomplete answer is refused and nothing is sent
       When a guest answers "<answer>" as "<name>"
       Then the response is 400 "<message>"
-      And nothing is recorded
+      And no RSVP is sent
 
       Examples:
         | answer | name | message                         |
@@ -29,4 +29,11 @@ Feature: RSVPs
     Scenario: Answering with a dietary need
       When a guest answers "yes" as "Ann Smith" needing "No nuts"
       Then the response is 204
-      And "Ann Smith" is recorded as needing "No nuts"
+      And the couple are told "Ann Smith" needs "No nuts"
+
+  Rule: RSVP-4 An answer the couple can't be emailed does not count
+
+    Scenario: The email fails
+      Given email is failing
+      When a guest answers "yes" as "Ann Smith"
+      Then the response is 500 "internal error"
