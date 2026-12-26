@@ -127,6 +127,7 @@ export function RsvpForm() {
           <label>
             Anything we should know about food?
             <input
+              className="food"
               value={guest.dietary}
               onChange={(e) => change(guest.id, { dietary: e.target.value })}
               maxLength={500}
