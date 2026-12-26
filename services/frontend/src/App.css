@@ -83,7 +83,7 @@ div.rsvp { justify-items: center; text-align: center; }
 
 .note { text-align: center; font-style: italic; color: var(--soft); margin: -24px 0 20px; }
 .registry { list-style: none; margin: 0; padding: 0; }
-.registry li { padding: 14px 0; border-bottom: 3px dotted var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.registry li { position: relative; padding: 14px 0; border-bottom: 3px dotted var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .registry .what { flex: 1 1 180px; }
 .registry strong { display: block; font-weight: 400; font-size: 24px; }
 .registry .what span { color: var(--soft); }
@@ -96,7 +96,7 @@ div.rsvp { justify-items: center; text-align: center; }
 .fund input { width: 4.2em; font: inherit; text-align: center; color: inherit; background: transparent; border: 0; border-bottom: 2px dotted var(--ink); }
 .step { width: 36px; height: 36px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); font: 22px/1 var(--display); cursor: pointer; }
 /* A red rubber stamp, its ink broken up by noise. */
-.stamp { color: #b3261e; border: 3px double #b3261e; border-radius: 8px; padding: 2px 14px; font-weight: 700; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; rotate: -9deg; mix-blend-mode: multiply; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.stamp { position: absolute; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; color: #b3261e; border: 3px double #b3261e; border-radius: 8px; padding: 2px 14px; font-weight: 700; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; rotate: -9deg; mix-blend-mode: multiply; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .claim { width: min(92vw, 420px); border: 1.5px solid var(--ink); border-radius: 8px; padding: 26px 24px; background: var(--paper); color: var(--ink); text-align: center; }
 .claim::backdrop { background: rgba(29, 26, 24, .45); }
 .claim h3 { font-size: 26px; margin-bottom: 8px; }
