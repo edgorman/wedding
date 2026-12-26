@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('the page loads with the RSVP form', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Edward & Katie' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Katie & Edward' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send RSVP' })).toBeAttached()
 })
 

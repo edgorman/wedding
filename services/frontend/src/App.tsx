@@ -84,7 +84,7 @@ function App() {
           />
           <img className="dolly" src={art('dolly/sitting')} alt="Dolly sitting outside the church, looking at you" />
         </div>
-        <h1 className="names">Edward &amp; Katie</h1>
+        <h1 className="names">Katie &amp; Edward</h1>
         <p className="when">
           <a className="datelink" href={calendarUrl} target="_blank" rel="noopener noreferrer">
             Saturday 16th October 2027
@@ -143,7 +143,7 @@ function App() {
         <section>
           <h2 className="ochre">Questions</h2>
           {questions.map(([question, answer]) => (
-            <details key={question}>
+            <details key={question} id={question === 'Where can I park?' ? 'parking' : undefined}>
               <summary>{question}</summary>
               <p>{answer}</p>
             </details>

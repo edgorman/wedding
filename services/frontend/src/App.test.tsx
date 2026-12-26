@@ -4,7 +4,7 @@ import App from './App'
 test('renders the painting and wedding details', () => {
   render(<App />)
   expect(screen.getByRole('img', { name: /watercolour of the church spire/ })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Edward & Katie' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Katie & Edward' })).toBeInTheDocument()
   const church = screen.getByRole('link', { name: "St James' Church, Shere" })
   expect(church).toHaveAttribute('href', expect.stringContaining('maps.app.goo.gl'))
   const date = screen.getByRole('link', { name: 'Saturday 16th October 2027' })
@@ -16,6 +16,8 @@ test('shows the day timeline, with Dolly at the cake', () => {
   expect(screen.getByRole('heading', { name: 'The day' })).toBeInTheDocument()
   expect(screen.getByText('Did someone say open bar?')).toBeInTheDocument()
   expect(screen.getByRole('img', { name: /bowing at the word cake/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: 'More on parking' }))
+  expect(document.getElementById('parking')).toHaveAttribute('open')
 })
 
 test('shows the gift list and the questions', () => {
