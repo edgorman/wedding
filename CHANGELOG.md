@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.0](https://github.com/edgorman/wedding/compare/v2.0.3...v2.1.0) (2026-12-26)
+
+
+### Features
+
+* curl Dolly up at the end, drop the scroll arrow, new favicon ([#69](https://github.com/edgorman/wedding/issues/69)) ([19728d9](https://github.com/edgorman/wedding/commit/19728d9734b71b4cfa9740c146bec9f85a71bb54))
+* restyle the site with the watercolour and Dolly design ([#68](https://github.com/edgorman/wedding/issues/68)) ([4be0547](https://github.com/edgorman/wedding/commit/4be0547d0577c36bda23a39fc2326dd155cbd518))
+
+
+### Build System
+
+* **deps:** update dependency moonrepo/proto to v0.65.1 ([#65](https://github.com/edgorman/wedding/issues/65)) ([3ddda7d](https://github.com/edgorman/wedding/commit/3ddda7d68bc5e97aae74d741f3b722fdc4869426))
+* **deps:** update dependency uuid to v14 ([#66](https://github.com/edgorman/wedding/issues/66)) ([bf57558](https://github.com/edgorman/wedding/commit/bf575580738f5aba24e4c595959cbc3179fa0f92))
+
 ## [2.0.3](https://github.com/edgorman/wedding/compare/v2.0.2...v2.0.3) (2026-12-23)
 
 
