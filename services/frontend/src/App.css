@@ -82,6 +82,8 @@ div.rsvp { justify-items: center; text-align: center; }
 .rsvp .hint { margin: 0; font-style: italic; color: var(--soft); text-align: center; }
 .guest { display: grid; gap: 22px; }
 .guest[hidden] { display: none; }
+/* Keeps each line close under its label, with the space after it. */
+.guest input:not([type=radio]) { line-height: 1.1; padding: 0 0 2px; margin-bottom: 10px; }
 .guests { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .guests li { display: flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
 .guests button { font: 18px var(--display); color: var(--ink); background: #fff; border: 0; padding: 4px 10px; cursor: pointer; }
