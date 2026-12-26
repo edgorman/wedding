@@ -61,3 +61,4 @@ components:
       properties:
         name: { type: string, maxLength: 100 }
         attending: { type: string, enum: ['yes', 'no'] }
+        dietary: { type: string, maxLength: 500 }

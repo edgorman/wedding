@@ -12,7 +12,11 @@ func (s *Service) CreateRsvp(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &request) {
 		return
 	}
-	rsvp, err := entity.NewRsvp(request.Name, string(request.Attending))
+	dietary := ""
+	if request.Dietary != nil {
+		dietary = *request.Dietary
+	}
+	rsvp, err := entity.NewRsvp(request.Name, string(request.Attending), dietary)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

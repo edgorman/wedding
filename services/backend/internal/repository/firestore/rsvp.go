@@ -13,6 +13,7 @@ import (
 type rsvpDocument struct {
 	Name      string    `firestore:"name"`
 	Attending bool      `firestore:"attending"`
+	Dietary   string    `firestore:"dietary"`
 	CreatedAt time.Time `firestore:"createdAt"`
 }
 
@@ -27,6 +28,6 @@ func NewRsvpRepository(client *fs.Client) *RsvpRepository {
 }
 
 func (r *RsvpRepository) Create(ctx context.Context, x entity.Rsvp) error {
-	_, _, err := r.collection.Add(ctx, rsvpDocument{Name: x.Name, Attending: x.Attending, CreatedAt: time.Now().UTC()})
+	_, _, err := r.collection.Add(ctx, rsvpDocument{Name: x.Name, Attending: x.Attending, Dietary: x.Dietary, CreatedAt: time.Now().UTC()})
 	return err
 }

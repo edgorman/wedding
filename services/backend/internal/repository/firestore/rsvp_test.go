@@ -24,7 +24,7 @@ func TestEmulatorRsvp_Create(t *testing.T) {
 	t.Cleanup(func() { client.Close() })
 
 	rsvps := NewRsvpRepository(client)
-	if err := rsvps.Create(ctx, entity.Rsvp{Name: "Ann", Attending: true}); err != nil {
+	if err := rsvps.Create(ctx, entity.Rsvp{Name: "Ann", Attending: true, Dietary: "No nuts"}); err != nil {
 		t.Fatalf("Create: %v", err)
 	}
 	docs, err := rsvps.collection.Documents(ctx).GetAll()
@@ -32,7 +32,7 @@ func TestEmulatorRsvp_Create(t *testing.T) {
 		t.Fatalf("stored %d documents, %v; want 1", len(docs), err)
 	}
 	var got rsvpDocument
-	if err := docs[0].DataTo(&got); err != nil || got.Name != "Ann" || !got.Attending || got.CreatedAt.IsZero() {
+	if err := docs[0].DataTo(&got); err != nil || got.Name != "Ann" || !got.Attending || got.Dietary != "No nuts" || got.CreatedAt.IsZero() {
 		t.Errorf("stored = %+v, %v", got, err)
 	}
 }

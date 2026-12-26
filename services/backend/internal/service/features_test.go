@@ -40,6 +40,20 @@ func defineSteps(sc *godog.ScenarioContext) {
 		rec = post(rsvps, string(body))
 		return nil
 	})
+	sc.Step(`^a guest answers "([^"]*)" as "([^"]*)" needing "([^"]*)"$`, func(answer, name, dietary string) error {
+		body, err := json.Marshal(map[string]string{"name": name, "attending": answer, "dietary": dietary})
+		if err != nil {
+			return err
+		}
+		rec = post(rsvps, string(body))
+		return nil
+	})
+	sc.Step(`^"([^"]*)" is recorded as needing "([^"]*)"$`, func(name, dietary string) error {
+		if len(rsvps.stored) != 1 || rsvps.stored[0].Name != name || rsvps.stored[0].Dietary != dietary {
+			return fmt.Errorf("stored %+v, want %s needing %q", rsvps.stored, name, dietary)
+		}
+		return nil
+	})
 	sc.Step(`^the response is (\d+)$`, func(want int) error {
 		if rec.Code != want {
 			return fmt.Errorf("got %d %s, want %d", rec.Code, rec.Body, want)

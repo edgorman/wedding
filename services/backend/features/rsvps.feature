@@ -23,3 +23,10 @@ Feature: RSVPs
         | answer | name | message                         |
         | yes    |      | name is required                |
         |        | Ann  | attending must be "yes" or "no" |
+
+  Rule: RSVP-3 A guest may say what we should know about their food
+
+    Scenario: Answering with a dietary need
+      When a guest answers "yes" as "Ann Smith" needing "No nuts"
+      Then the response is 204
+      And "Ann Smith" is recorded as needing "No nuts"
