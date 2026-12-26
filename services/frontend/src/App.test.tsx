@@ -16,7 +16,7 @@ test('shows the day timeline, with Dolly at the cake', () => {
   expect(screen.getByRole('heading', { name: 'The day' })).toBeInTheDocument()
   expect(screen.getByText('Did someone say open bar?')).toBeInTheDocument()
   expect(screen.getByRole('img', { name: /bowing at the word cake/ })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('link', { name: 'More on parking' }))
+  fireEvent.click(screen.getByRole('link', { name: 'See FAQ for how to get here' }))
   expect(document.getElementById('parking')).toHaveAttribute('open')
 })
 

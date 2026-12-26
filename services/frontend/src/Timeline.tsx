@@ -33,7 +33,7 @@ export function Timeline() {
             {e.where}
             {e.link && (
               <>
-                {' '}
+                {e.where && ' '}
                 <a href={e.link.href} onClick={() => openQuestion(e.link!.href)}>
                   {e.link.text}
                 </a>
