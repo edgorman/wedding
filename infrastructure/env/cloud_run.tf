@@ -70,10 +70,10 @@ resource "google_cloud_run_v2_service" "service" {
       }
 
       env {
-        name = "GIFT_MAIL"
+        name = "MAIL"
         value_source {
           secret_key_ref {
-            secret  = google_secret_manager_secret.gift_mail.secret_id
+            secret  = google_secret_manager_secret.mail.secret_id
             version = "latest"
           }
         }
@@ -81,7 +81,7 @@ resource "google_cloud_run_v2_service" "service" {
     }
   }
 
-  depends_on = [google_secret_manager_secret_version.gift_mail, google_secret_manager_secret_iam_member.gift_mail_runtime]
+  depends_on = [google_secret_manager_secret_version.mail, google_secret_manager_secret_iam_member.mail_runtime]
 
   lifecycle {
     ignore_changes = [

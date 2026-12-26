@@ -1,7 +1,6 @@
 package service
 
 import (
-	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -11,24 +10,12 @@ import (
 
 	"github.com/edgorman/wedding/services/backend/internal/api"
 	"github.com/edgorman/wedding/services/backend/internal/entity"
+	"github.com/edgorman/wedding/services/backend/internal/repository"
 )
 
-type fakeRsvpRepository struct {
-	stored []entity.Rsvp
-	err    error
-}
-
-func (f *fakeRsvpRepository) Create(_ context.Context, x entity.Rsvp) error {
-	if f.err != nil {
-		return f.err
-	}
-	f.stored = append(f.stored, x)
-	return nil
-}
-
-func post(rsvps *fakeRsvpRepository, body string) *httptest.ResponseRecorder {
+func post(mailer repository.Mailer, body string) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
-	handler := New(Config{Logger: slog.New(slog.DiscardHandler)}, rsvps, nil, nil).Handler()
+	handler := New(Config{Logger: slog.New(slog.DiscardHandler)}, nil, mailer).Handler()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/rsvps", strings.NewReader(body)))
 	return rec
 }
@@ -43,11 +30,17 @@ func TestCreateRsvp_Refusals(t *testing.T) {
 		"not JSON":      {body: "yes", want: http.StatusBadRequest},
 		"name too long": {body: `{"name":"` + long + `","attending":"yes"}`, want: http.StatusBadRequest},
 		"body too big":  {body: strings.Repeat(" ", maxRequestBody+1), want: http.StatusRequestEntityTooLarge},
-		"store failure": {body: `{"name":"Ann","attending":"yes"}`, err: errors.New("down"), want: http.StatusInternalServerError},
+		"email failure": {body: `{"name":"Ann","attending":"yes"}`, err: errors.New("down"), want: http.StatusInternalServerError},
 	} {
-		if got := post(&fakeRsvpRepository{err: c.err}, c.body).Code; got != c.want {
+		if got := post(&fakeMailer{err: c.err}, c.body).Code; got != c.want {
 			t.Errorf("%s: status %d, want %d", name, got, c.want)
 		}
+	}
+}
+
+func TestCreateRsvp_ClosedWithoutMail(t *testing.T) {
+	if got := post(nil, `{"name":"Ann","attending":"yes"}`).Code; got != http.StatusServiceUnavailable {
+		t.Errorf("status %d, want %d", got, http.StatusServiceUnavailable)
 	}
 }
 

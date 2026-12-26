@@ -47,9 +47,18 @@ func (f *fakeGiftRepository) List(context.Context) ([]entity.GiftClaim, error) {
 }
 
 type fakeMailer struct {
+	rsvps  []entity.Rsvp
 	claims []entity.GiftClaim
 	links  []string
 	err    error
+}
+
+func (f *fakeMailer) SendRsvp(_ context.Context, x entity.Rsvp) error {
+	if f.err != nil {
+		return f.err
+	}
+	f.rsvps = append(f.rsvps, x)
+	return nil
 }
 
 func (f *fakeMailer) SendGiftClaim(_ context.Context, x entity.GiftClaim, link string) error {
@@ -62,7 +71,7 @@ func (f *fakeMailer) SendGiftClaim(_ context.Context, x entity.GiftClaim, link s
 
 func giftService(gifts *fakeGiftRepository, mailer repository.Mailer) http.Handler {
 	config := Config{Logger: slog.New(slog.DiscardHandler), SiteURL: "https://example.com"}
-	return New(config, &fakeRsvpRepository{}, gifts, mailer).Handler()
+	return New(config, gifts, mailer).Handler()
 }
 
 func call(h http.Handler, method, target, body string) *httptest.ResponseRecorder {

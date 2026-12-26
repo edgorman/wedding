@@ -13,7 +13,7 @@ The site stores guests' answers to the invitation and their claims on gifts. It 
   - `internal/service` is the HTTP layer.
 
   Dependencies point inward; only `cmd` knows the concrete adapters.
-- **No sign-in.** Anyone with the site can answer by typing a name (RSVP-1 and RSVP-2 in `features/rsvps.feature`, [8](0008-behaviour-contract.md)). No route reads answers back; the couple read them in the Firestore console.
+- **No sign-in.** Anyone with the site can answer by typing a name (RSVP-1 and RSVP-2 in `features/rsvps.feature`, [8](0008-behaviour-contract.md)). An answer is emailed to the couple and not stored; Firestore holds only gift claims.
 - **Gifts** (`features/gifts.feature`). Anyone may claim one, which reserves it and emails the couple; only the ids of reserved gifts are readable. The email's link carries the claim's random token, which is all it takes to release it, and it releases only on a `POST`, so a mail scanner changes nothing. Mail goes through Gmail's SMTP with an app password from Secret Manager; until that is filled in, the list is closed.
 - **Validation lives on the entities**, and runs before every write.
 - **No CORS and no rate limiting here.** Only the Worker can invoke the service ([7](0007-infrastructure.md)), and it serves the browser from the site's own origin and rate-limits at the edge ([4](0004-frontend.md)). With no per-instance state, the service scales out (`max_instances`).
@@ -21,7 +21,7 @@ The site stores guests' answers to the invitation and their claims on gifts. It 
 - **Runtime.**
   - The `http.Server` has explicit timeouts, and drains for 8 seconds on `SIGTERM`, inside Cloud Run's 10.
   - Logs are JSON with `severity` and `message`, so Cloud Logging parses them. A failed repository call answers `500` with no detail, and its route and cause are logged.
-- **Configuration** is environment variables: `PORT`, `ENVIRONMENT` `FIRESTORE_DATABASE` (required, see [7](0007-infrastructure.md)), `SITE_URL` and `GIFT_MAIL`.
+- **Configuration** is environment variables: `PORT`, `ENVIRONMENT` `FIRESTORE_DATABASE` (required, see [7](0007-infrastructure.md)), `SITE_URL` and `MAIL`.
 
 ## Consequences
 

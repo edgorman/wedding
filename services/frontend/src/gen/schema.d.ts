@@ -34,8 +34,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Record whether a guest is coming.
-         * @description Anyone may answer. Nobody can read the answers back through the API.
+         * Tell the couple whether a guest is coming.
+         * @description Anyone may answer. The answer is emailed to the couple and not stored.
          */
         post: operations["createRsvp"];
         delete?: never;
@@ -188,7 +188,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The answer is stored. */
+            /** @description The couple have been emailed. */
             204: {
                 headers: {
                     [name: string]: unknown;

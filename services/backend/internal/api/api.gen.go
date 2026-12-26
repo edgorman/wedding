@@ -121,7 +121,7 @@ type ServerInterface interface {
 	// GetHealth Liveness and build information, for the GCP uptime check.
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
-	// CreateRsvp Record whether a guest is coming.
+	// CreateRsvp Tell the couple whether a guest is coming.
 	// (POST /rsvps)
 	CreateRsvp(w http.ResponseWriter, r *http.Request)
 }
@@ -430,26 +430,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

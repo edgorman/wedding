@@ -21,7 +21,8 @@ type GiftRepository interface {
 	List(ctx context.Context) ([]entity.GiftClaim, error)
 }
 
-// Mailer tells Ed and Katie about a claim, with the link that releases it.
+// Mailer tells Ed and Katie what guests send: each RSVP, and each gift claim with the link that releases it.
 type Mailer interface {
+	SendRsvp(ctx context.Context, x entity.Rsvp) error
 	SendGiftClaim(ctx context.Context, x entity.GiftClaim, resetURL string) error
 }

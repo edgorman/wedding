@@ -1,6 +1,6 @@
 # wedding
 
-Ed and Katie's wedding website, at [katieanded.com](https://katieanded.com): a React page on a Cloudflare Worker, and a small Go backend that stores RSVPs in Firestore. Built from [webapp-template](https://github.com/edgorman/webapp-template).
+Ed and Katie's wedding website, at [katieanded.com](https://katieanded.com): a React page on a Cloudflare Worker, and a small Go backend that emails RSVPs to the couple and keeps gift reservations in Firestore. Built from [webapp-template](https://github.com/edgorman/webapp-template).
 
 ## Architecture
 
@@ -12,7 +12,7 @@ flowchart LR
   end
   subgraph gcp["GCP project edward-katie-wedding, holding every environment"]
     backend["Cloud Run: backend-{env}<br/>(services/backend/cmd/backend)"]
-    firestore[("Firestore<br/>rsvps, gifts")]
+    firestore[("Firestore<br/>gifts")]
   end
   ci["GitHub Actions"]
   browser -->|"/, /api/*"| worker
@@ -35,13 +35,13 @@ flowchart LR
 
 Every merge to `main` deploys to staging (`dev.katieanded.com`), except the release PR, which promotes what staging already ran to production. See [getting started](docs/getting-started.md) to run it, and [`AGENTS.md`](AGENTS.md) for the rules.
 
-## Reading the RSVPs
+## RSVPs
 
-In the Google Cloud console, open **Firestore**, pick the `prod` database, then the `rsvps` collection.
+Each answer is emailed to the couple and not stored, so RSVPs stay closed until the mail account is set up ([getting started](docs/getting-started.md#emails)). Answers from before this change are still in the `rsvps` collection of the `prod` Firestore database.
 
 ## Gifts
 
-Each claim is emailed to the couple with a link that releases it. The claims are in the `gifts` collection, and the list stays closed until the mail account is set up ([getting started](docs/getting-started.md#gift-emails)).
+Each claim is emailed to the couple with a link that releases it. The claims are in the `gifts` collection, and the list stays closed until the mail account is set up ([getting started](docs/getting-started.md#emails)).
 
 ## Licence
 

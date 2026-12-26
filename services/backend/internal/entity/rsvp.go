@@ -2,7 +2,7 @@ package entity
 
 import (
 	"strings"
-	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -16,13 +16,13 @@ type Rsvp struct {
 	Name      string
 	Attending bool
 	Dietary   string
-	CreatedAt time.Time
 }
 
 // NewRsvp validates what a guest typed; answer is "yes" or "no", and dietary may be empty.
 func NewRsvp(name, answer, dietary string) (Rsvp, error) {
 	name = strings.TrimSpace(name)
-	if name == "" {
+	// The name goes into an email subject, so it may not hold a line break.
+	if name == "" || strings.ContainsFunc(name, unicode.IsControl) {
 		return Rsvp{}, ValidationError{Field: "name", Message: "is required"}
 	}
 	if utf8.RuneCountInString(name) > RsvpNameMaxLength {

@@ -41,3 +41,23 @@ func TestSendGiftClaim(t *testing.T) {
 		}
 	}
 }
+
+func TestSendRsvp(t *testing.T) {
+	m, err := New(`{"address":"w@example.com","password":"p","to":["a@example.com"]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent string
+	m.send = func(_ string, _ smtp.Auth, _ string, _ []string, msg []byte) error {
+		sent = string(msg)
+		return nil
+	}
+	if err := m.SendRsvp(context.Background(), entity.Rsvp{Name: "Ann", Attending: true, Dietary: "No nuts"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Subject: RSVP: Ann is coming\r\n", "Ann is coming.", "Food:\r\nNo nuts"} {
+		if !strings.Contains(sent, want) {
+			t.Errorf("message lacks %q:\n%s", want, sent)
+		}
+	}
+}

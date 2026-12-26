@@ -51,10 +51,10 @@ func run(ctx context.Context) error {
 	}
 	defer client.Close()
 
-	mail, err := gmail.New(os.Getenv("GIFT_MAIL"))
+	mail, err := gmail.New(os.Getenv("MAIL"))
 	if err != nil {
-		// A bad secret closes the gift list; the RSVPs carry on.
-		slog.Error("gift mail is not set up", "error", err)
+		// A bad secret closes RSVPs and the gift list; the page still loads.
+		slog.Error("mail is not set up", "error", err)
 	}
 	// A nil *gmail.Mailer in the interface would not compare equal to nil.
 	var mailer repository.Mailer
@@ -63,7 +63,7 @@ func run(ctx context.Context) error {
 	}
 
 	config := service.Config{Environment: environment, Commit: commit, SiteURL: os.Getenv("SITE_URL")}
-	api := service.New(config, firestore.NewRsvpRepository(client), firestore.NewGiftRepository(client), mailer)
+	api := service.New(config, firestore.NewGiftRepository(client), mailer)
 
 	server := &http.Server{
 		Addr:              ":" + port,

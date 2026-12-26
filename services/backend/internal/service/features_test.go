@@ -28,12 +28,10 @@ func TestFeatures(t *testing.T) {
 }
 
 func defineSteps(sc *godog.ScenarioContext) {
-	var rsvps *fakeRsvpRepository
 	var rec *httptest.ResponseRecorder
 	var gifts *fakeGiftRepository
 	var mailer *fakeMailer
 	sc.Before(func(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
-		rsvps = &fakeRsvpRepository{}
 		gifts, mailer = &fakeGiftRepository{stored: map[string]entity.GiftClaim{}}, &fakeMailer{}
 		return ctx, nil
 	})
@@ -43,7 +41,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		if err != nil {
 			return err
 		}
-		rec = post(rsvps, string(body))
+		rec = post(mailer, string(body))
 		return nil
 	})
 	sc.Step(`^a guest answers "([^"]*)" as "([^"]*)" needing "([^"]*)"$`, func(answer, name, dietary string) error {
@@ -51,12 +49,12 @@ func defineSteps(sc *godog.ScenarioContext) {
 		if err != nil {
 			return err
 		}
-		rec = post(rsvps, string(body))
+		rec = post(mailer, string(body))
 		return nil
 	})
-	sc.Step(`^"([^"]*)" is recorded as needing "([^"]*)"$`, func(name, dietary string) error {
-		if len(rsvps.stored) != 1 || rsvps.stored[0].Name != name || rsvps.stored[0].Dietary != dietary {
-			return fmt.Errorf("stored %+v, want %s needing %q", rsvps.stored, name, dietary)
+	sc.Step(`^the couple are told "([^"]*)" needs "([^"]*)"$`, func(name, dietary string) error {
+		if len(mailer.rsvps) != 1 || mailer.rsvps[0].Name != name || mailer.rsvps[0].Dietary != dietary {
+			return fmt.Errorf("mailed %+v, want %s needing %q", mailer.rsvps, name, dietary)
 		}
 		return nil
 	})
@@ -76,16 +74,16 @@ func defineSteps(sc *godog.ScenarioContext) {
 		}
 		return nil
 	})
-	sc.Step(`^"([^"]*)" is recorded as (coming|not coming)$`, func(name, answer string) error {
+	sc.Step(`^the couple are told "([^"]*)" is (coming|not coming)$`, func(name, answer string) error {
 		want := entity.Rsvp{Name: name, Attending: answer == "coming"}
-		if len(rsvps.stored) != 1 || rsvps.stored[0] != want {
-			return fmt.Errorf("stored %+v, want %+v", rsvps.stored, want)
+		if len(mailer.rsvps) != 1 || mailer.rsvps[0] != want {
+			return fmt.Errorf("mailed %+v, want %+v", mailer.rsvps, want)
 		}
 		return nil
 	})
-	sc.Step(`^nothing is recorded$`, func() error {
-		if len(rsvps.stored) != 0 {
-			return fmt.Errorf("stored %+v", rsvps.stored)
+	sc.Step(`^no RSVP is sent$`, func() error {
+		if len(mailer.rsvps) != 0 {
+			return fmt.Errorf("mailed %+v", mailer.rsvps)
 		}
 		return nil
 	})

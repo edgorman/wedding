@@ -17,15 +17,15 @@ paths:
   /rsvps:
     post:
       operationId: createRsvp
-      summary: Record whether a guest is coming.
-      description: Anyone may answer. Nobody can read the answers back through the API.
+      summary: Tell the couple whether a guest is coming.
+      description: Anyone may answer. The answer is emailed to the couple and not stored.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RsvpRequest' }
       responses:
-        '204': { description: The answer is stored. }
+        '204': { description: The couple have been emailed. }
         default: { $ref: '#/components/responses/Error' }
 
   /gifts:
