@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Say a gift has been paid for.
-         * @description Reserves the gift and emails the couple. The honeymoon fund is never reserved.
+         * @description Reserves the gift, emails the couple and sends the guest a receipt. The honeymoon fund is never reserved.
          */
         post: operations["createGiftClaim"];
         delete?: never;

@@ -128,6 +128,19 @@ func defineSteps(sc *godog.ScenarioContext) {
 		}
 		return nil
 	})
+	sc.Step(`^"([^"]*)" is emailed a receipt$`, func(name string) error {
+		if len(mailer.receipts) != 1 || mailer.receipts[0].Name != name || mailer.receipts[0].Email != "guest@example.com" {
+			return fmt.Errorf("receipts %+v", mailer.receipts)
+		}
+		return nil
+	})
+	sc.Step(`^no receipt is sent$`, func() error {
+		if len(mailer.receipts) != 0 {
+			return fmt.Errorf("receipts %+v", mailer.receipts)
+		}
+		return nil
+	})
+	sc.Step(`^receipts are failing$`, func() { mailer.receiptErr = errors.New("bad address") })
 	follow := func(method string) error {
 		if len(mailer.links) == 0 {
 			return errors.New("no email was sent")

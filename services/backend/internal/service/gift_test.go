@@ -47,10 +47,20 @@ func (f *fakeGiftRepository) List(context.Context) ([]entity.GiftClaim, error) {
 }
 
 type fakeMailer struct {
-	rsvps  []entity.Rsvp
-	claims []entity.GiftClaim
-	links  []string
-	err    error
+	rsvps      []entity.Rsvp
+	claims     []entity.GiftClaim
+	links      []string
+	err        error
+	receipts   []entity.GiftClaim
+	receiptErr error
+}
+
+func (f *fakeMailer) SendGiftReceipt(_ context.Context, x entity.GiftClaim) error {
+	if f.receiptErr != nil {
+		return f.receiptErr
+	}
+	f.receipts = append(f.receipts, x)
+	return nil
 }
 
 func (f *fakeMailer) SendRsvp(_ context.Context, x entity.Rsvp) error {
