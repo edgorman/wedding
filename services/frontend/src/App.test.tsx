@@ -165,3 +165,17 @@ test('reserves a gift and gives to the honeymoon fund', async () => {
   expect(posts).toEqual([['/api/gifts/honeymoon/claims', { name: 'Ann', email: 'ann@example.com', amount: 65, message: 'Have fun!' }]])
   vi.unstubAllGlobals()
 })
+
+test('Dolly barks once when loaded, and again only when tapped', () => {
+  render(<App />)
+  const button = screen.getByRole('button', { name: 'Make Dolly bark' })
+  const img = button.querySelector('img')!
+  expect(button).not.toHaveClass('barking')
+  fireEvent.load(img)
+  expect(button).toHaveClass('barking')
+  // jsdom has no AnimationEvent, so React listens for the prefixed name there.
+  fireEvent(img, new Event('webkitAnimationEnd', { bubbles: true }))
+  expect(button).not.toHaveClass('barking')
+  fireEvent.click(button)
+  expect(button).toHaveClass('barking')
+})

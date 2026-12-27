@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
+import { BarkingDolly } from './BarkingDolly'
 import { questions } from './content'
 import { GiftList } from './GiftList'
 import { calendarLink, churchUrl } from './links'
@@ -83,7 +84,7 @@ function App() {
             alt="Katie's watercolour of the church spire at Shere rising behind autumn trees"
             fetchPriority="high"
           />
-          <img className="dolly" src={art('dolly/sitting')} alt="Dolly sitting outside the church, looking at you" />
+          <BarkingDolly />
         </div>
         <h1 className="names">Katie &amp; Edward</h1>
         <p className="when">
