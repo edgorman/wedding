@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 import { calendarLink } from './links'
 import { events } from './timeline'
@@ -167,15 +167,15 @@ test('reserves a gift and gives to the honeymoon fund', async () => {
 })
 
 test('Dolly barks once when loaded, and again only when tapped', () => {
+  vi.useFakeTimers()
   render(<App />)
   const button = screen.getByRole('button', { name: 'Make Dolly bark' })
-  const img = button.querySelector('img')!
   expect(button).not.toHaveClass('barking')
-  fireEvent.load(img)
+  fireEvent.load(button.querySelector('img')!)
   expect(button).toHaveClass('barking')
-  // jsdom has no AnimationEvent, so React listens for the prefixed name there.
-  fireEvent(img, new Event('webkitAnimationEnd', { bubbles: true }))
+  act(() => void vi.advanceTimersByTime(2000))
   expect(button).not.toHaveClass('barking')
   fireEvent.click(button)
   expect(button).toHaveClass('barking')
+  vi.useRealTimers()
 })
