@@ -41,7 +41,7 @@ Each answer is emailed to the couple and not stored, so RSVPs stay closed until 
 
 ## Gifts
 
-Each claim is emailed to the couple with a link that releases it. The claims are in the `gifts` collection, and the list stays closed until the mail account is set up ([getting started](docs/getting-started.md#emails)).
+Each claim is emailed to the couple with a link that releases it, and the guest is emailed a receipt. The claims are in the `gifts` collection, and the list stays closed until the mail account is set up ([getting started](docs/getting-started.md#emails)).
 
 ## Licence
 

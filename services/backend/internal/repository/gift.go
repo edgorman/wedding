@@ -22,7 +22,9 @@ type GiftRepository interface {
 }
 
 // Mailer tells Ed and Katie what guests send: each RSVP, and each gift claim with the link that releases it.
+// It also sends the guest a receipt for their claim.
 type Mailer interface {
 	SendRsvp(ctx context.Context, x entity.Rsvp) error
 	SendGiftClaim(ctx context.Context, x entity.GiftClaim, resetURL string) error
+	SendGiftReceipt(ctx context.Context, x entity.GiftClaim) error
 }

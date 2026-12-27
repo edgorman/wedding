@@ -43,3 +43,20 @@ Feature: Gifts
       Given "Ann Smith" has paid for the "tree"
       When the release is confirmed
       Then the reserved gifts are ""
+
+  Rule: GIFT-5 The guest is emailed a receipt for a claim that counts
+
+    Scenario: A receipt is sent
+      When "Ann Smith" says they have paid for the "tree"
+      Then "Ann Smith" is emailed a receipt
+
+    Scenario: No receipt for a claim that does not count
+      Given email is failing
+      When "Ann Smith" says they have paid for the "tree"
+      Then no receipt is sent
+
+    Scenario: The receipt fails
+      Given receipts are failing
+      When "Ann Smith" says they have paid for the "tree"
+      Then the response is 204
+      And the reserved gifts are "tree"

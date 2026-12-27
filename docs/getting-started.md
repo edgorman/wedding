@@ -29,7 +29,7 @@ Merging to `main` keeps staging current and keeps a release PR open. Merging tha
 
 ## Emails
 
-RSVPs and gift claims are mailed from the wedding's Gmail account. Once the infrastructure is applied, do this for each environment (`stag`, `prod`):
+RSVPs, gift claims and guests' gift receipts are mailed from the wedding's Gmail account. Once the infrastructure is applied, do this for each environment (`stag`, `prod`):
 
 1. On that Google account, turn on 2-Step Verification, then create an [app password](https://myaccount.google.com/apppasswords).
 2. Store it with the addresses to tell, typing over the examples:

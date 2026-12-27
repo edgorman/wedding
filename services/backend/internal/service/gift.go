@@ -82,6 +82,10 @@ func (s *Service) CreateGiftClaim(w http.ResponseWriter, r *http.Request, gift s
 		s.internalError(w, r, err)
 		return
 	}
+	// The couple already know, so the claim stands even if the guest's receipt can't be sent.
+	if err := s.mailer.SendGiftReceipt(r.Context(), claim); err != nil {
+		s.logger().Error("gift receipt not sent", "error", err)
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 

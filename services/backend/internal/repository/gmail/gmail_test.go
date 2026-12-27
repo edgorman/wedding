@@ -42,6 +42,35 @@ func TestSendGiftClaim(t *testing.T) {
 	}
 }
 
+func TestSendGiftReceipt(t *testing.T) {
+	m, err := New(`{"address":"w@example.com","password":"p","to":["a@example.com"]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent string
+	m.send = func(_ string, _ smtp.Auth, _ string, to []string, msg []byte) error {
+		sent = string(msg)
+		if len(to) != 1 || to[0] != "ann@example.com" {
+			t.Errorf("to = %v", to)
+		}
+		return nil
+	}
+	claim := entity.GiftClaim{Gift: entity.HoneymoonFund, Name: "Ann", Email: "ann@example.com", Amount: 60, Message: "Have fun!"}
+	if err := m.SendGiftReceipt(context.Background(), claim); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"To: ann@example.com\r\n", "£60 to the honeymoon fund"} {
+		if !strings.Contains(sent, want) {
+			t.Errorf("message lacks %q:\n%s", want, sent)
+		}
+	}
+	for _, not := range []string{"Ann,", "Have fun!", "a@example.com\r\n"} {
+		if strings.Contains(sent, not) {
+			t.Errorf("message holds %q:\n%s", not, sent)
+		}
+	}
+}
+
 func TestSendRsvp(t *testing.T) {
 	m, err := New(`{"address":"w@example.com","password":"p","to":["a@example.com"]}`)
 	if err != nil {
