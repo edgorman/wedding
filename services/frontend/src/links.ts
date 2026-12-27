@@ -12,9 +12,7 @@ const calendarEvent = new URLSearchParams({
     "⛪ 12:30 pm: Guests arrive at St James' Church, Shere. Then it's the ceremony, followed by the confetti.",
     '🥂 2:45 pm: Arrive at Burrows Lea, where drinks and canapés are waiting.',
     '🎶 7:00 pm: Evening guests arrive at Burrows Lea. Did someone say open bar?',
-    'Dolly is coming too, and she gets the first slice of cake.',
     'Everything else is at https://katieanded.com',
-    'Love from Katie, Ed and Dolly 🐾',
   ].join('\n\n'),
 })
 
