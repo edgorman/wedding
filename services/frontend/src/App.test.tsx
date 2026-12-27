@@ -17,7 +17,7 @@ test('renders the painting and wedding details', () => {
 test('the calendar event has the same arrival times as the page', () => {
   const event = new URL(calendarLink().href).searchParams
   expect(event.get('dates')).toBe('20271016T123000/20271016T230000')
-  const times = event.get('details')!.match(/^\d+:\d\d pm/gm)
+  const times = event.get('details')!.match(/\d+:\d\d pm/g)
   expect(times).toEqual(['Guests arrive', 'Drinks and canapés', 'Evening guests arrive'].map((what) => events.find((e) => e.what === what)!.time))
 })
 

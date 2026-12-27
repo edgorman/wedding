@@ -25,10 +25,15 @@ DTSTART;TZID=Europe/London:20271016T123000
 DTEND;TZID=Europe/London:20271016T230000
 SUMMARY:Katie & Ed's Wedding
 LOCATION:St James' Church\, Shere
-DESCRIPTION:12:30 pm: Guests arrive at St James' Church\, Shere\n
- 2:45 pm: Arrive at Burrows Lea\n
- 7:00 pm: Evening guests arrive at Burrows Lea\n
- \n
- https://katieanded.com
+DESCRIPTION:We can't wait to see you!\n\n
+ ⛪ 12:30 pm: Guests arrive at St James' Church\, Shere. Then it's the
+  ceremony\, followed by the confetti.\n\n
+ 🥂 2:45 pm: Arrive at Burrows Lea\, where drinks and canapés are
+  waiting.\n\n
+ 🎶 7:00 pm: Evening guests arrive at Burrows Lea. Did someone say open
+  bar?\n\n
+ Dolly is coming too\, and she gets the first slice of cake.\n\n
+ Everything else is at https://katieanded.com\n\n
+ Love from Katie\, Ed and Dolly 🐾
 END:VEVENT
 END:VCALENDAR
