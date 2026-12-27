@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
+import { calendarUrl } from './links'
+import { events } from './timeline'
 
 test('renders the painting and wedding details', () => {
   render(<App />)
@@ -9,6 +11,13 @@ test('renders the painting and wedding details', () => {
   expect(church).toHaveAttribute('href', expect.stringContaining('maps.app.goo.gl'))
   const date = screen.getByRole('link', { name: 'Saturday 16th October 2027' })
   expect(date).toHaveAttribute('href', expect.stringContaining('calendar.google.com'))
+})
+
+test('the calendar event has the same arrival times as the page', () => {
+  const event = new URL(calendarUrl).searchParams
+  expect(event.get('dates')).toBe('20271016T123000/20271016T230000')
+  const times = event.get('details')!.match(/^\d+:\d\d pm/gm)
+  expect(times).toEqual(['Guests arrive', 'Drinks and canapés', 'Evening guests arrive'].map((what) => events.find((e) => e.what === what)!.time))
 })
 
 test('shows the day timeline, with Dolly at the cake', () => {
