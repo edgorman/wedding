@@ -39,4 +39,6 @@ RSVPs and gift claims are mailed from the wedding's Gmail account. Once the infr
      gcloud secrets versions add mail-prod --data-file=- --project=edward-katie-wedding
    ```
 
-3. The backend reads it as it starts, so it applies from the next deploy.
+3. Each environment reads the version pinned as `mail_secret_version` in `infrastructure/config/<env>/terraform.tfvars`, so a new version changes nothing by itself. Set it to the number the command printed, in a pull request: `/apply` moves staging to it, and the release pull request's `/apply` moves production.
+
+`gcloud secrets versions list mail-prod --project=edward-katie-wedding` lists the numbers. Version 1 is the empty one Terraform writes, which keeps RSVPs and gifts closed, so a new environment pins 1 until it has a value. Pinning a number that doesn't exist fails the apply.

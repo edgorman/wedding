@@ -31,6 +31,7 @@ Each app needs a staging and a production environment on GCP, plus a frontend on
   - `github-plan`: viewer and security reviewer, for any workflow.
   - `github-deploy`: applies and deploys, only from `push-commit`, `push-release`, `promote-release` and `apply-infrastructure` on `main`, matched on `workflow_ref` ([5](0005-ci.md)).
     - `apply-infrastructure` runs on a comment, with the pull request's commit checked out. An admin's `/apply` therefore runs that commit's Terraform with `github-deploy` and the stored tokens, so review a pull request's Terraform before applying it.
+- **Pinned versions.** A service reads a numbered secret version, set per environment in `infrastructure/config/<env>`, never `latest`. A new value reaches staging and production only through a reviewed change, every copy of a revision reads the same one, and going back is a one-line revert.
 - **Secrets.** The GitHub PAT and the Cloudflare API token are passed once at bootstrap, then live in Secret Manager and are read by `github-deploy`. Terraform writes them with write-only arguments, so they never reach the state that `github-plan` reads. Rotating one is `gcloud secrets versions add`. Root writes the rest of what the workflows need as Actions variables, including each environment's frontend URL (`STAGING_URL`, `PRODUCTION_URL`), which the smoke test targets.
   - Every GCP job skips until `WORKLOAD_IDENTITY_PROVIDER` exists, so a new repository's pull request checks pass before bootstrap.
 - **Monitoring** per environment:
