@@ -147,7 +147,7 @@ function App() {
           <h2 className="peach">We can&apos;t wait to see you.</h2>
           <div className="woods">
             <img className="trees" src={art('footer/trees')} alt="" />
-            <img className="dolly" src={art('dolly/sleeping')} alt="Dolly curled up asleep" />
+            <img className="dolly" src={art('dolly/sleeping')} alt="Dolly jumping for joy" />
           </div>
         </footer>
       </div>

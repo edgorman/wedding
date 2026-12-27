@@ -15,8 +15,8 @@ test('shows the day timeline, with Dolly at the cake', () => {
   render(<App />)
   expect(screen.getByRole('heading', { name: 'The day' })).toBeInTheDocument()
   expect(screen.getByText('Did someone say open bar?')).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: /bowing at the word cake/ })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('link', { name: 'See FAQ for how to get here' }))
+  expect(screen.getByRole('img', { name: /gazing up at the word cake/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: 'See FAQ for how to get there' }))
   expect(document.getElementById('parking')).toHaveAttribute('open')
 })
 
@@ -61,7 +61,7 @@ test('sends a guest\'s RSVP', async () => {
   render(<App />)
   fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
   fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
-  fireEvent.change(screen.getByRole('textbox', { name: 'Anything we should know about food?' }), { target: { value: 'Vegan' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Any allergies?' }), { target: { value: 'Vegan' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVP' }))
   expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
   const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/rsvps')!

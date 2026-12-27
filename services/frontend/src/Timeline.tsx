@@ -1,7 +1,7 @@
 import { art } from './artwork'
 import { events } from './timeline'
 
-// Dolly bows at the word "cake", so that word gets her beside it.
+// Dolly gazes up at the word "cake", so that word gets her beside it.
 function title(what: string) {
   const [before, after] = what.split('cake')
   if (after === undefined) return what
@@ -10,7 +10,7 @@ function title(what: string) {
       {before}
       <span className="cake">
         cake
-        <img className="dolly" src={art('dolly/bowing')} alt="Dolly bowing at the word cake, ready to play" />
+        <img className="dolly" src={art('dolly/bowing')} alt="Dolly gazing up at the word cake" />
       </span>
       {after}
     </>

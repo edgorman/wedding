@@ -78,7 +78,6 @@ export function RsvpForm() {
 
   return (
     <form className="rsvp" onSubmit={submit} noValidate>
-      <p className="hint">Each RSVP is for one person.</p>
       {several && (
         <ul className="guests" aria-label="People you're answering for">
           {guests.map((guest, i) => {
@@ -125,13 +124,12 @@ export function RsvpForm() {
             ))}
           </fieldset>
           <label>
-            Anything we should know about food?
+            Any allergies?
             <input
               className="food"
               value={guest.dietary}
               onChange={(e) => change(guest.id, { dietary: e.target.value })}
               maxLength={500}
-              placeholder="Allergies or dietary needs"
             />
           </label>
         </div>
