@@ -74,7 +74,7 @@ resource "google_cloud_run_v2_service" "service" {
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.mail.secret_id
-            version = "latest"
+            version = var.mail_secret_version
           }
         }
       }

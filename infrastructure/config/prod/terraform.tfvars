@@ -5,3 +5,6 @@ environment    = "prod"
 alert_notification_emails = []
 
 site_url = "https://katieanded.com"
+
+# From `gcloud secrets versions list mail-prod` (docs/getting-started.md).
+mail_secret_version = "2"
