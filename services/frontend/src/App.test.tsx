@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
+import { calendarLink } from './links'
+import { events } from './timeline'
 
 test('renders the painting and wedding details', () => {
   render(<App />)
@@ -9,6 +12,30 @@ test('renders the painting and wedding details', () => {
   expect(church).toHaveAttribute('href', expect.stringContaining('maps.app.goo.gl'))
   const date = screen.getByRole('link', { name: 'Saturday 16th October 2027' })
   expect(date).toHaveAttribute('href', expect.stringContaining('calendar.google.com'))
+})
+
+test('the calendar event has the same arrival times as the page', () => {
+  const event = new URL(calendarLink().href).searchParams
+  expect(event.get('dates')).toBe('20271016T123000/20271016T230000')
+  const times = event.get('details')!.match(/\d+:\d\d pm/g)
+  expect(times).toEqual(['Guests arrive', 'Drinks and canapés', 'Evening guests arrive'].map((what) => events.find((e) => e.what === what)!.time))
+})
+
+test('iPhones and iPads open the same event in their own calendar', () => {
+  const href = (userAgent: string, maxTouchPoints: number) => calendarLink({ userAgent, maxTouchPoints }).href
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'
+  expect(href('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15', 5)).toBe('/wedding.ics')
+  expect(href(mac, 5)).toBe('/wedding.ics')
+  expect(href(mac, 0)).toContain('calendar.google.com')
+  expect(href('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36', 5)).toContain('calendar.google.com')
+
+  const google = new URL(calendarLink().href).searchParams
+  const file = readFileSync('public/wedding.ics', 'utf8').replaceAll('\r\n ', '')
+  const field = (name: string) =>
+    file.match(new RegExp(`^${name}:(.*)`, 'm'))![1].replace(/\\(.)/g, (_, c: string) => (c === 'n' ? '\n' : c))
+  const zone = `TZID=${google.get('ctz')}`
+  expect(`${field(`DTSTART;${zone}`)}/${field(`DTEND;${zone}`)}`).toBe(google.get('dates'))
+  expect([field('SUMMARY'), field('LOCATION'), field('DESCRIPTION')]).toEqual(['text', 'location', 'details'].map((key) => google.get(key)))
 })
 
 test('shows the day timeline, with Dolly at the cake', () => {

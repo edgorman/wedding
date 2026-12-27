@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//katieanded.com//Wedding//EN
+BEGIN:VTIMEZONE
+TZID:Europe/London
+BEGIN:DAYLIGHT
+DTSTART:19810329T010000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZOFFSETFROM:+0000
+TZOFFSETTO:+0100
+TZNAME:BST
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19961027T020000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0000
+TZNAME:GMT
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2027-10-16@katieanded.com
+DTSTAMP:20261227T100000Z
+DTSTART;TZID=Europe/London:20271016T123000
+DTEND;TZID=Europe/London:20271016T230000
+SUMMARY:Katie & Ed's Wedding
+LOCATION:St James' Church\, Shere
+DESCRIPTION:We can't wait to see you!\n\n
+ ⛪ 12:30 pm: Guests arrive at St James' Church\, Shere. Then it's the
+  ceremony\, followed by the confetti.\n\n
+ 🥂 2:45 pm: Arrive at Burrows Lea\, where drinks and canapés are
+  waiting.\n\n
+ 🎶 7:00 pm: Evening guests arrive at Burrows Lea. Did someone say open
+  bar?\n\n
+ Everything else is at https://katieanded.com
+END:VEVENT
+END:VCALENDAR
