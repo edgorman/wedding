@@ -79,7 +79,6 @@ img.dolly { display: block; height: auto; }
 .cta { font: 400 22px var(--display); color: #fff; background: var(--accent); border: 1.5px solid var(--ink); border-radius: 30px 26px 32px 24px; padding: 10px 34px; justify-self: center; cursor: pointer; }
 button.cta:disabled { opacity: .5; cursor: default; }
 div.rsvp { justify-items: center; text-align: center; }
-.rsvp .hint { margin: 0; font-style: italic; color: var(--soft); text-align: center; }
 .guest { display: grid; gap: 22px; }
 .guest[hidden] { display: none; }
 /* Keeps each line close under its label, with the space after it. */
@@ -135,7 +134,7 @@ details p { padding: 0 0 18px; color: var(--soft); }
 .end h2 { margin-bottom: 8px; }
 .woods { position: relative; max-width: 640px; margin: 0 auto; }
 .trees { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.woods .dolly { position: absolute; width: 30%; left: 35%; bottom: -3%; }
+.woods .dolly { position: absolute; width: 28%; left: 36%; bottom: -3%; }
 
 .wip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(calc(100vw - 32px), 52rem); z-index: 20; box-shadow: 0 2px 8px rgba(59,58,54,.12); display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding: .6rem .6rem .6rem 1rem; border: 1.5px dashed var(--accent); border-radius: 6px; background: #f4f2ed; color: var(--ink); font-size: 1.05rem; }
 .wip a { color: var(--accent); }

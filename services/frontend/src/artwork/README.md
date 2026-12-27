@@ -10,16 +10,16 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 | --- | --- | --- | --- |
 | `hero/church.webp` | Katie's watercolour of the church, at the top. | up to 680px wide | 1010 x 940 |
 | `footer/trees.webp` | The band of trees at the bottom. | up to 640px wide | 1010 x 295 |
-| `dolly/sitting.svg` | Dolly in front of the church. | up to 170px wide | 228 x 254 |
-| `dolly/bowing.svg` | Dolly beside the word "cake". | 82px wide | 298 x 208 |
-| `dolly/peeking.svg` | Dolly's head over the RSVP card. | 140px wide | 196 x 164 |
-| `dolly/gift-bow.svg` | Dolly with a red bow, under the gift list. | 180px wide | 228 x 254 |
-| `dolly/sleeping.svg` | Dolly curled up asleep by the trees at the bottom. | up to 190px wide | 288 x 186 |
+| `dolly/sitting.webp` | Dolly in front of the church. | up to 170px wide | 474 x 479 |
+| `dolly/bowing.webp` | Dolly beside the word "cake". | 82px wide | 496 x 449 |
+| `dolly/peeking.webp` | Dolly's head over the RSVP card. | 140px wide | 459 x 286 |
+| `dolly/gift-bow.webp` | Dolly with a red bow, under the gift list. | 180px wide | 438 x 470 |
+| `dolly/sleeping.webp` | Dolly jumping by the trees at the bottom. | up to 190px wide | 464 x 487 |
 | `paws/paw-0.webp` to `paw-3.webp` | The paw prints, used in turn. | 34px, 20px on phones | square |
 | `washes/*.webp` | The watercolour wash behind each heading. | up to 380px wide | any wide shape |
 
-## Redrawing Dolly
+## Changing Dolly
 
-The five Dolly drawings are stand-ins for Katie's. Each one is its own file and is used in one place, so they can be redrawn one at a time.
+The five Dolly drawings are Katie's. Each is its own file and is used in one place, so they can be changed one at a time.
 
-Save a drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`), and delete the `.svg` it replaces. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched. The bow is part of `gift-bow`, so draw it in.
+Save a new drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`); a PNG wins over the `.webp` beside it. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched. The red bow is part of `gift-bow`, so draw it in.
