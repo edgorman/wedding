@@ -4,7 +4,7 @@ test('every drawn asset the page uses has an artwork file', () => {
   const names = [
     'hero/church',
     'footer/trees',
-    ...['sitting', 'gift-bow', 'peeking', 'sleeping', 'bowing'].map((n) => `dolly/${n}`),
+    ...['bark', 'gift-bow', 'peeking', 'sleeping', 'bowing'].map((n) => `dolly/${n}`),
     ...[0, 1, 2, 3].map((i) => `paws/paw-${i}`),
   ]
   for (const name of names) expect(art(name)).toBeTruthy()

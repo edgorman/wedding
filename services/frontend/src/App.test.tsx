@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 import { calendarLink } from './links'
 import { events } from './timeline'
@@ -164,4 +164,18 @@ test('reserves a gift and gives to the honeymoon fund', async () => {
   expect(await dialog.findByText(/Thank you/)).toBeInTheDocument()
   expect(posts).toEqual([['/api/gifts/honeymoon/claims', { name: 'Ann', email: 'ann@example.com', amount: 65, message: 'Have fun!' }]])
   vi.unstubAllGlobals()
+})
+
+test('Dolly barks once when loaded, and again only when tapped', () => {
+  vi.useFakeTimers()
+  render(<App />)
+  const button = screen.getByRole('button', { name: 'Make Dolly bark' })
+  expect(button).not.toHaveClass('barking')
+  fireEvent.load(button.querySelector('img')!)
+  expect(button).toHaveClass('barking')
+  act(() => void vi.advanceTimersByTime(2000))
+  expect(button).not.toHaveClass('barking')
+  fireEvent.click(button)
+  expect(button).toHaveClass('barking')
+  vi.useRealTimers()
 })
