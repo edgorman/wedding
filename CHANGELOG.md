@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.0](https://github.com/edgorman/wedding/compare/v2.2.0...v2.3.0) (2026-12-27)
+
+
+### Features
+
+* Dolly barks when the page loads and when tapped ([#75](https://github.com/edgorman/wedding/issues/75)) ([36805b7](https://github.com/edgorman/wedding/commit/36805b70b1c922fc989477ff79a9f724c6a43a0b))
+* save the arrival times to a guest's calendar, including on iPhones ([#74](https://github.com/edgorman/wedding/issues/74)) ([c87080b](https://github.com/edgorman/wedding/commit/c87080b8fd2d6c19ff704e83fcfa20e25c8c477b))
+
 ## [2.2.0](https://github.com/edgorman/wedding/compare/v2.1.0...v2.2.0) (2026-12-27)
 
 
