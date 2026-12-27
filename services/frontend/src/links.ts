@@ -1,6 +1,6 @@
 export const churchUrl = 'https://maps.app.goo.gl/LxyWMHvFjjvrS6j67'
 
-// A guest's copy never updates, so it holds only the times they can't miss and a link to the rest.
+// A guest's copy never updates, so it holds only the times they can't miss and a link to the rest. Also in public/wedding.ics.
 const calendarEvent = new URLSearchParams({
   action: 'TEMPLATE',
   text: "Katie & Ed's Wedding",
@@ -16,4 +16,13 @@ const calendarEvent = new URLSearchParams({
   ].join('\n'),
 })
 
-export const calendarUrl = `https://calendar.google.com/calendar/render?${calendarEvent}`
+const googleCalendar = {
+  href: `https://calendar.google.com/calendar/render?${calendarEvent}`,
+  target: '_blank',
+  rel: 'noopener noreferrer',
+}
+
+// Google's link loses the event on a phone that isn't signed in to Google. An iPad says it's a Mac, but no Mac has touch.
+export function calendarLink({ userAgent, maxTouchPoints }: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> = navigator) {
+  return /iPhone|iPad|Mac/.test(userAgent) && maxTouchPoints > 0 ? { href: '/wedding.ics' } : googleCalendar
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
 import { questions } from './content'
 import { GiftList } from './GiftList'
-import { calendarUrl, churchUrl } from './links'
+import { calendarLink, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
 import { Timeline } from './Timeline'
 import { useWalk } from './useWalk'
@@ -87,7 +87,7 @@ function App() {
         </div>
         <h1 className="names">Katie &amp; Edward</h1>
         <p className="when">
-          <a className="datelink" href={calendarUrl} target="_blank" rel="noopener noreferrer">
+          <a className="datelink" {...calendarLink()}>
             Saturday 16th October 2027
           </a>
         </p>

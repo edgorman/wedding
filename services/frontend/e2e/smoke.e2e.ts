@@ -20,6 +20,12 @@ test('/robots.txt and /sitemap.xml answer', async ({ page, request }) => {
   expect(xml).toContain('<loc>')
 })
 
+// An iPhone opens its calendar only for this type, and a missing file would answer with the page.
+test('/wedding.ics is served as a calendar', async ({ request }) => {
+  const response = await request.get('/wedding.ics')
+  expect(response.headers()['content-type']).toContain('text/calendar')
+})
+
 test('the deployment is marked noindex outside production', async ({ request }) => {
   const response = await request.get('/')
   expect(response.ok()).toBe(true)
