@@ -1,7 +1,7 @@
 export type TimelineEvent = { time: string; what: string; where: string; link?: { href: string; text: string } }
 
 export const events: TimelineEvent[] = [
-  { time: '12:20 pm', what: 'Guests arrive', where: '', link: { href: '#parking', text: 'See FAQ for how to get here' } },
+  { time: '12:30 pm', what: 'Guests arrive', where: '', link: { href: '#parking', text: 'See FAQ for how to get here' } },
   { time: '1:00 pm', what: 'Ceremony', where: "St James' Church, Shere." },
   { time: '2:30 pm', what: 'Off to Burrows Lea', where: 'Vintage buses escort everyone.' },
   { time: '2:45 pm', what: 'Drinks and canapés', where: 'In the marquee at Burrows Lea.' },
