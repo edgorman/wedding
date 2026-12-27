@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.0](https://github.com/edgorman/wedding/compare/v2.1.0...v2.2.0) (2026-12-27)
+
+
+### Features
+
+* add gift reservations and email RSVPs to the couple ([#70](https://github.com/edgorman/wedding/issues/70)) ([d33ea7b](https://github.com/edgorman/wedding/commit/d33ea7b8ffadfd16f5e621e2008f5f41c8d2f4bd))
+* use Katie's drawings of Dolly ([#73](https://github.com/edgorman/wedding/issues/73)) ([0d9231c](https://github.com/edgorman/wedding/commit/0d9231c09bf928cc8ec2497d36faba17e48ef406))
+
+
+### Bug Fixes
+
+* pin the mail secret version in each environment ([#72](https://github.com/edgorman/wedding/issues/72)) ([305e9a5](https://github.com/edgorman/wedding/commit/305e9a5eafed8e3c770ab6d29a8cbb311baaec62))
+
 ## [2.1.0](https://github.com/edgorman/wedding/compare/v2.0.3...v2.1.0) (2026-12-26)
 
 
