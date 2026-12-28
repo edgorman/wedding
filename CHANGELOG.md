@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.4.0](https://github.com/edgorman/wedding/compare/v2.3.0...v2.4.0) (2026-12-28)
+
+
+### Features
+
+* email guests a receipt for their gift ([#77](https://github.com/edgorman/wedding/issues/77)) ([3731aa1](https://github.com/edgorman/wedding/commit/3731aa1e3e2d02a2c5900382423641a0db1940f9))
+
+
+### Build System
+
+* **deps:** update dependency moonrepo/proto to v0.65.2 ([#79](https://github.com/edgorman/wedding/issues/79)) ([b6cd643](https://github.com/edgorman/wedding/commit/b6cd643ad720c5a8f831073290ee52f9e888612b))
+
 ## [2.3.0](https://github.com/edgorman/wedding/compare/v2.2.0...v2.3.0) (2026-12-27)
 
 
