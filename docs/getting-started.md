@@ -5,9 +5,12 @@
 You need [proto](https://moonrepo.dev/proto) and the [gcloud CLI](https://cloud.google.com/sdk/docs/install) with Java 21 or later, for the Firestore emulator.
 
 ```sh
+export MOON_BUILTIN_REGISTRY_NAMESPACE=titon PROTO_BUILTIN_REGISTRY_NAMESPACE=titon
 proto install       # the pinned Go, Node, Terraform and moon
 moon run :dev       # Firestore emulator, backend on :8080, frontend on :5173
 ```
+
+The `export` is needed until moon looks for its plugins at [their new address](https://moonrepo.dev/blog/titon-github-rename) by default.
 
 Open <http://localhost:5173>. Answers you send are kept in the emulator and are gone when you stop it.
 
