@@ -19,17 +19,15 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 | `dolly/sitting.webp` | Dolly sitting in the hero scenes: three flicker frames across, mouth closed in the top row and barking in the bottom one. | up to 175px wide | 332 x 355 per frame |
 | `dolly/up-*.webp`, `run-*.webp` | Dolly side-on at the church gate: getting up, then running. | up to 110px wide | 690 x 500 |
 | `dolly/bowing.webp` | Dolly beside the word "cake". | 82px wide | 496 x 449 |
-| `dolly/peeking.webp` | Dolly's head over the RSVP card. | 140px wide | 459 x 286 |
-| `dolly/gift-bow.webp` | Dolly with a red bow, under the gift list. | 180px wide | 438 x 470 |
 | `dolly/sleeping.webp` | Dolly jumping by the trees at the bottom. | up to 190px wide | 464 x 487 |
 | `paws/paw-0.webp` to `paw-3.webp` | The paw prints, used in turn. | 34px, 20px on phones | square |
 | `washes/*.webp` | The watercolour wash behind each heading. | up to 380px wide | any wide shape |
 
 ## Changing Dolly
 
-The four Dolly drawings below the hero are Katie's. Each is its own file and is used in one place, so they can be changed one at a time.
+The two Dolly drawings below the hero are Katie's. Each is its own file and is used in one place, so they can be changed one at a time.
 
-Save a new drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`); a PNG wins over the `.webp` beside it. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched. The red bow is part of `gift-bow`, so draw it in.
+Save a new drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`); a PNG wins over the `.webp` beside it. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched.
 
 ## Changing the hero
 
