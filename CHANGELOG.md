@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/edgorman/wedding/compare/v2.6.0...v2.6.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* reword RSVP answers to joyfully accepts or regretfully declines ([#88](https://github.com/edgorman/wedding/issues/88)) ([8e90549](https://github.com/edgorman/wedding/commit/8e905497eeb926451de4f012f6609760e335ecf2))
+
 ## [2.6.0](https://github.com/edgorman/wedding/compare/v2.5.0...v2.6.0) (2026-12-31)
 
 
