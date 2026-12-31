@@ -13,7 +13,17 @@ type Scene = {
   at: Place
   dolly?: [left: number, bottom: number, width: number]
   says: string
+  couple?: Couple
 }
+/** The bride and groom: a sheet of frames across, and what to show `i` steps after the scene arrived (-1 until it has). `clock` never stops. */
+type Couple = {
+  frames: number
+  at: [left: number, bottom: number, width: number]
+  show: (i: number, flicker: number, clock: number) => { frame: number; nudge?: Place; size?: number }
+}
+const WALK = 18 // steps they take to come down from the church
+const SPIN = 16 // steps the bride spins for, a quarter turn every two
+const SETTLED = 18 // steps after which nobody is mid-move, shown with reduced motion
 
 // Down from the church to the gate, then right to the bus, then right to Burrows Lea.
 export const scenes: Scene[] = [
@@ -23,14 +33,55 @@ export const scenes: Scene[] = [
     dolly: [376.7, 953, 260.6],
     says: "Katie's watercolour of the church spire at Shere rising behind autumn trees, with Dolly sitting in front",
   },
-  { art: ['gate'], at: [0, 1], dolly: [235, 781, 100], says: 'Dolly sitting in the church gate' },
-  { art: ['road', 'bus'], at: [1, 1], says: 'Dolly driving a red double-decker bus past the trees' },
-  { art: ['venue'], at: [2, 1], dolly: [478, 773, 78], says: 'Dolly on the lawn at Burrows Lea, beside a marquee' },
+  {
+    art: ['gate'],
+    at: [0, 1],
+    dolly: [235, 781, 100],
+    says: 'Dolly sitting in the church gate, with the bride and groom walking from the church',
+    // Frames: three standing, then a step on each foot.
+    couple: {
+      frames: 5,
+      at: [505, 625, 116],
+      show: (i, flicker) => {
+        const left = 1 - Math.min(Math.max(i + 1, 0) / WALK, 1)
+        const walking = i >= 0 && left > 0
+        return {
+          frame: walking ? [3, 0, 4, 0][Math.floor(i / 2) % 4] : flicker,
+          nudge: [30 * left, -24 * left],
+          size: 1 - 0.3 * left,
+        }
+      },
+    },
+  },
+  {
+    art: ['road', 'bus'],
+    at: [1, 1],
+    says: 'Dolly driving a red double-decker bus past the trees, with the bride and groom holding on at the back',
+    // Four frames of the dress and veil in the wind.
+    couple: { frames: 4, at: [139, 751, 170], show: (_, __, clock) => ({ frame: Math.floor(clock / 2) % 4 }) },
+  },
+  {
+    art: ['venue'],
+    at: [2, 1],
+    dolly: [478, 773, 78],
+    says: 'Dolly on the lawn at Burrows Lea, beside a marquee, with the groom spinning the bride',
+    // Frames: three with her hand held up, then a quarter turn each. She spins twice, then rests.
+    couple: {
+      frames: 7,
+      at: [370, 720, 80],
+      show: (i, flicker) => {
+        const t = i % (SPIN + 16)
+        return { frame: i >= 0 && t < SPIN ? 3 + (Math.floor(t / 2) % 4) : flicker }
+      },
+    },
+  },
 ]
 
 const three = (name: string) => [0, 1, 2].map((k) => `${name}-${k}`)
 const FIRST = [...three('hero/church'), 'dolly/sitting']
-const REST = ['hero/gate', 'dolly/up', 'dolly/run', 'hero/road', 'hero/bus', 'hero/venue'].flatMap(three)
+const REST = ['hero/gate', 'dolly/up', 'dolly/run', 'hero/road', 'hero/bus', 'hero/venue'].flatMap(three).concat(
+  scenes.flatMap(({ art, couple }) => (couple ? `hero/couple-${art.at(-1)}` : [])),
+)
 export const pictures = [...FIRST, ...REST]
 
 // From sitting to running at the gate, a drawing a step.
@@ -122,13 +173,27 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
   }
   const rightEdge = () => (width - left) / k
 
+  // The couple move on their own once their scene has arrived, without holding up a tap.
+  const pose = (n: number, frame: number) =>
+    scenes[n].couple?.show(still ? SETTLED : n === shown.scene ? count - arrived : -1, frame, count)
+
   const drawScene = (n: number, frame: number, x: number, y: number) => {
     if (!ctx || x > rightEdge() || x + W < -left / k || y > (height - top) / k || y + H < -top / k) return
-    const { art, dolly } = scenes[n]
+    const { art, dolly, couple } = scenes[n]
     const here = n === shown.scene
     for (const name of art) {
       const picture = img[`hero/${name}-${frame}`]
       if (picture) ctx.drawImage(picture, x + (name === 'bus' ? shown.busX : 0), y, W, H)
+    }
+    const pair = img[`hero/couple-${art.at(-1)}`]
+    if (couple && pair) {
+      const { frame: f, nudge = [0, 0], size = 1 } = pose(n, frame)!
+      const [dx, dy, full] = couple.at
+      const fw = pair.width / couple.frames
+      const w = full * size
+      const h = (w * pair.height) / fw
+      const px = x + dx + (full - w) / 2 + nudge[0] + (art.includes('bus') ? shown.busX : 0)
+      ctx.drawImage(pair, f * fw, 0, fw, pair.height, px, y + dy + nudge[1] - h, w, h)
     }
     const sitting = img['dolly/sitting']
     if (dolly && sitting && (!here || shown.sit)) {
@@ -145,10 +210,14 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
   }
 
   let count = 0 // steps since the start
+  let arrived = 0 // the step this scene arrived on
+  let posed = '' // the couple as last drawn
+  const flicker = () => Math.floor(count / 5) % 3
   const draw = () => {
     if (!ctx) return
     dirty = false
-    const frame = Math.floor(count / 5) % 3
+    const frame = flicker()
+    posed = JSON.stringify(pose(shown.scene, frame))
     const scale = canvas.width / (width || 1)
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -217,6 +286,7 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
   }
   const arrive = (n: number) => {
     Object.assign(shown, REST_POSE, { scene: n, cam: scenes[n].at })
+    arrived = count
     dirty = true
     onScene(n)
   }
@@ -251,7 +321,7 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
           onMoving(false)
         } else move.at(i - 1)
         dirty = true
-      } else if (Math.floor(count / 5) !== before) dirty = true
+      } else if (Math.floor(count / 5) !== before || JSON.stringify(pose(shown.scene, flicker())) !== posed) dirty = true
     }
     if (dirty && window.scrollY < height) draw()
     request = requestAnimationFrame(tick)
