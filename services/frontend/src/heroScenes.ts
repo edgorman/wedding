@@ -15,15 +15,14 @@ type Scene = {
   says: string
   couple?: Couple
 }
-/** The bride and groom: a sheet of frames across, and what to show `i` steps after the scene arrived (-1 until it has). `clock` never stops. */
+/** The bride and groom: a sheet of frames across, and which to show `i` steps after the scene arrived (-1 until it has). `clock` never stops. */
 type Couple = {
   frames: number
   at: [left: number, bottom: number, width: number]
-  show: (i: number, flicker: number, clock: number) => { frame: number; nudge?: Place; size?: number }
+  show: (i: number, flicker: number, clock: number) => number
 }
-const WALK = 18 // steps they take to come down from the church
 const SPIN = 16 // steps the bride spins for, a quarter turn every two
-const SETTLED = 18 // steps after which nobody is mid-move, shown with reduced motion
+const SETTLED = SPIN // a step when she is at rest, shown with reduced motion
 
 // Down from the church to the gate, then right to the bus, then right to Burrows Lea.
 export const scenes: Scene[] = [
@@ -37,28 +36,15 @@ export const scenes: Scene[] = [
     art: ['gate'],
     at: [0, 1],
     dolly: [235, 781, 100],
-    says: 'Dolly sitting in the church gate, with the bride and groom walking from the church',
-    // Frames: three standing, then a step on each foot.
-    couple: {
-      frames: 5,
-      at: [505, 625, 116],
-      show: (i, flicker) => {
-        const left = 1 - Math.min(Math.max(i + 1, 0) / WALK, 1)
-        const walking = i >= 0 && left > 0
-        return {
-          frame: walking ? [3, 0, 4, 0][Math.floor(i / 2) % 4] : flicker,
-          nudge: [30 * left, -24 * left],
-          size: 1 - 0.3 * left,
-        }
-      },
-    },
+    says: 'Dolly sitting in the church gate, with the bride and groom outside the church',
+    couple: { frames: 3, at: [505, 625, 116], show: (_, flicker) => flicker },
   },
   {
     art: ['road', 'bus'],
     at: [1, 1],
     says: 'Dolly driving a red double-decker bus past the trees, with the bride and groom holding on at the back',
     // Four frames of the dress and veil in the wind.
-    couple: { frames: 4, at: [139, 751, 170], show: (_, __, clock) => ({ frame: Math.floor(clock / 2) % 4 }) },
+    couple: { frames: 4, at: [139, 751, 170], show: (_, __, clock) => Math.floor(clock / 2) % 4 },
   },
   {
     art: ['venue'],
@@ -71,7 +57,7 @@ export const scenes: Scene[] = [
       at: [370, 720, 80],
       show: (i, flicker) => {
         const t = i % (SPIN + 16)
-        return { frame: i >= 0 && t < SPIN ? 3 + (Math.floor(t / 2) % 4) : flicker }
+        return i >= 0 && t < SPIN ? 3 + (Math.floor(t / 2) % 4) : flicker
       },
     },
   },
@@ -187,13 +173,11 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
     }
     const pair = img[`hero/couple-${art.at(-1)}`]
     if (couple && pair) {
-      const { frame: f, nudge = [0, 0], size = 1 } = pose(n, frame)!
-      const [dx, dy, full] = couple.at
+      const [dx, dy, w] = couple.at
       const fw = pair.width / couple.frames
-      const w = full * size
       const h = (w * pair.height) / fw
-      const px = x + dx + (full - w) / 2 + nudge[0] + (art.includes('bus') ? shown.busX : 0)
-      ctx.drawImage(pair, f * fw, 0, fw, pair.height, px, y + dy + nudge[1] - h, w, h)
+      const px = x + dx + (art.includes('bus') ? shown.busX : 0)
+      ctx.drawImage(pair, pose(n, frame)! * fw, 0, fw, pair.height, px, y + dy - h, w, h)
     }
     const sitting = img['dolly/sitting']
     if (dolly && sitting && (!here || shown.sit)) {
@@ -211,13 +195,13 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
 
   let count = 0 // steps since the start
   let arrived = 0 // the step this scene arrived on
-  let posed = '' // the couple as last drawn
+  let posed: number | undefined // the couple's frame as last drawn
   const flicker = () => Math.floor(count / 5) % 3
   const draw = () => {
     if (!ctx) return
     dirty = false
     const frame = flicker()
-    posed = JSON.stringify(pose(shown.scene, frame))
+    posed = pose(shown.scene, frame)
     const scale = canvas.width / (width || 1)
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -321,7 +305,7 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
           onMoving(false)
         } else move.at(i - 1)
         dirty = true
-      } else if (Math.floor(count / 5) !== before || JSON.stringify(pose(shown.scene, flicker())) !== posed) dirty = true
+      } else if (Math.floor(count / 5) !== before || pose(shown.scene, flicker()) !== posed) dirty = true
     }
     if (dirty && window.scrollY < height) draw()
     request = requestAnimationFrame(tick)

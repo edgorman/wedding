@@ -12,7 +12,7 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 | `hero/church-1.webp`, `church-2.webp` | The same painting, very slightly wobbled, for the flicker. | up to 680px wide | 1010 x 940 |
 | `hero/gate-*.webp`, `road-*.webp`, `venue-*.webp` | The church gate, the road and Burrows Lea, three flicker frames each. | up to 680px wide | 1010 x 940 |
 | `hero/bus-*.webp` | The bus with Dolly driving, on a transparent background, laid over the road. | up to 680px wide | 1010 x 940 |
-| `hero/couple-gate.webp` | The bride and groom at the church, five frames across: three standing, then a step on each foot. | up to 80px wide | 255 x 354 per frame |
+| `hero/couple-gate.webp` | The bride and groom outside the church, three flicker frames across. | up to 80px wide | 255 x 354 per frame |
 | `hero/couple-bus.webp` | The bride and groom holding the bus pole, four frames across. | up to 115px wide | 374 x 407 per frame |
 | `hero/couple-venue.webp` | The groom spinning the bride, seven frames across: three at rest, then a quarter turn each. | up to 55px wide | 239 x 287 per frame |
 | `footer/trees.webp` | The band of trees at the bottom. | up to 640px wide | 1010 x 295 |

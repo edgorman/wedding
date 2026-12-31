@@ -75,7 +75,7 @@ test('the couple only ever show a frame that is on their sheet', () => {
   for (const { couple } of scenes) {
     if (!couple) continue
     for (let i = -1; i < 200; i++) {
-      const { frame } = couple.show(i, i % 3 === -1 ? 0 : i % 3, i + 1)
+      const frame = couple.show(i, (i + 1) % 3, i + 1)
       expect(frame).toBeGreaterThanOrEqual(0)
       expect(frame).toBeLessThan(couple.frames)
     }
