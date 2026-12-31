@@ -49,7 +49,7 @@ export const scenes: Scene[] = [
   {
     art: ['venue'],
     at: [2, 1],
-    dolly: [478, 773, 78],
+    dolly: [488, 773, 58.5],
     says: 'Dolly on the lawn at Burrows Lea, beside a marquee, with the groom spinning the bride',
     // Frames: three with her hand held up, then a quarter turn each. She spins twice, then rests.
     couple: {
