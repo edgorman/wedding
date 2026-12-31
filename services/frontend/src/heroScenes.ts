@@ -50,11 +50,11 @@ export const scenes: Scene[] = [
     art: ['venue'],
     at: [2, 1],
     dolly: [488, 773, 58.5],
-    says: 'Dolly on the lawn at Burrows Lea, beside a marquee, with the groom spinning the bride',
+    says: 'Dolly on the lawn at Burrows Lea, beside a long marquee, with the groom spinning the bride on the patio',
     // Frames: three with her hand held up, then a quarter turn each. She spins twice, then rests.
     couple: {
       frames: 7,
-      at: [370, 720, 80],
+      at: [318, 648, 80],
       show: (i, flicker) => {
         const t = i % (SPIN + 16)
         return i >= 0 && t < SPIN ? 3 + (Math.floor(t / 2) % 4) : flicker
