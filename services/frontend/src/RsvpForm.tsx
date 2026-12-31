@@ -102,7 +102,7 @@ export function RsvpForm() {
             />
           </label>
           <fieldset>
-            <legend>{several ? 'Will they be there?' : 'Will you be there?'}</legend>
+            <legend className="sr">{several ? 'Will they be there?' : 'Will you be there?'}</legend>
             {(['yes', 'no'] as const).map((answer) => (
               <label key={answer}>
                 <input
@@ -112,7 +112,7 @@ export function RsvpForm() {
                   checked={guest.attending === answer}
                   onChange={() => change(guest.id, { attending: answer })}
                 />{' '}
-                {answer === 'no' ? 'No, sorry' : several ? "Yes, they'll be there" : "Yes, I'll be there"}
+                {answer === 'yes' ? 'Joyfully accepts' : 'Regretfully declines'}
               </label>
             ))}
           </fieldset>

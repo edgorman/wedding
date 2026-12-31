@@ -92,10 +92,10 @@ test('sends a guest\'s RSVP', async () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
   expect(send).toBeDisabled()
   expect(food).toBeDisabled()
-  fireEvent.click(screen.getByRole('radio', { name: 'No, sorry' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Regretfully declines' }))
   expect(send).toBeEnabled()
   expect(food).toBeDisabled()
-  fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Joyfully accepts' }))
   expect(food).toBeEnabled()
   fireEvent.change(screen.getByRole('textbox', { name: 'Any allergies?' }), { target: { value: 'Vegan' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVP' }))
@@ -123,15 +123,15 @@ test('sends answers for several people, and never leaves the form empty', async 
   type('Ann Smith')
   add()
   type('Bo Smith')
-  answer(/No, sorry/)
+  answer(/Regretfully declines/)
 
   // Ann hasn't said whether she's coming, so nothing can be sent yet.
   expect(screen.getByRole('button', { name: 'Send RSVPs' })).toBeDisabled()
   fireEvent.click(screen.getByRole('button', { name: 'Ann' }))
-  answer(/Yes, they/)
+  answer(/Joyfully accepts/)
   // An allergy typed before changing to "no" isn't sent.
   fireEvent.change(screen.getByRole('textbox', { name: 'Any allergies?' }), { target: { value: 'Nuts' } })
-  answer(/No, sorry/)
+  answer(/Regretfully declines/)
 
   for (let i = 0; i < 8; i++) add()
   expect(screen.queryByRole('button', { name: 'Add another person' })).not.toBeInTheDocument()
