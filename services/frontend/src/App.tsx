@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { art } from './artwork'
-import { BarkingDolly } from './BarkingDolly'
 import { questions } from './content'
 import { GiftList } from './GiftList'
+import { HeroScene } from './HeroScene'
 import { calendarLink, churchUrl } from './links'
 import { RsvpForm } from './RsvpForm'
 import { Timeline } from './Timeline'
@@ -77,15 +77,7 @@ function App() {
       )}
 
       <header className="hero" ref={heroRef}>
-        <div className="scene">
-          <img
-            className="church"
-            src={art('hero/church')}
-            alt="Katie's watercolour of the church spire at Shere rising behind autumn trees"
-            fetchPriority="high"
-          />
-          <BarkingDolly />
-        </div>
+        <HeroScene />
         <h1 className="names">Katie &amp; Edward</h1>
         <p className="when">
           <a className="datelink" {...calendarLink()}>
