@@ -8,9 +8,13 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 
 | File | What | Shown at | Proportions (width x height) |
 | --- | --- | --- | --- |
-| `hero/church.webp` | Katie's watercolour of the church, at the top. | up to 680px wide | 1010 x 940 |
+| `hero/church-0.webp` | Katie's watercolour of the church, at the top. | up to 680px wide | 1010 x 940 |
+| `hero/church-1.webp`, `church-2.webp` | The same painting, very slightly wobbled, for the flicker. | up to 680px wide | 1010 x 940 |
+| `hero/gate-*.webp`, `road-*.webp`, `venue-*.webp` | The church gate, the road and Burrows Lea, three flicker frames each. | up to 680px wide | 1010 x 940 |
+| `hero/bus-*.webp` | The bus with Dolly driving, on a transparent background, laid over the road. | up to 680px wide | 1010 x 940 |
 | `footer/trees.webp` | The band of trees at the bottom. | up to 640px wide | 1010 x 295 |
-| `dolly/bark.webp` | Dolly in front of the church, barking: 13 frames, five across. | up to 175px wide | 332 x 355 per frame |
+| `dolly/sitting.webp` | Dolly sitting in the hero scenes: three flicker frames across, mouth closed in the top row and barking in the bottom one. | up to 175px wide | 332 x 355 per frame |
+| `dolly/up-*.webp`, `run-*.webp` | Dolly side-on at the church gate: getting up, then running. | up to 110px wide | 690 x 500 |
 | `dolly/bowing.webp` | Dolly beside the word "cake". | 82px wide | 496 x 449 |
 | `dolly/peeking.webp` | Dolly's head over the RSVP card. | 140px wide | 459 x 286 |
 | `dolly/gift-bow.webp` | Dolly with a red bow, under the gift list. | 180px wide | 438 x 470 |
@@ -20,8 +24,10 @@ Every picture on the site is a file in this folder. To replace one, **save the n
 
 ## Changing Dolly
 
-The five Dolly drawings are Katie's. Each is its own file and is used in one place, so they can be changed one at a time.
-
-`dolly/bark.webp` is made from Katie's barking animation: a grid of equal-sized frames, five across, 100ms each, the first being Dolly at rest. She plays it once when the page loads and again when tapped. A new grid with a different frame count or size needs the matching numbers in `BarkingDolly.tsx`.
+The four Dolly drawings below the hero are Katie's. Each is its own file and is used in one place, so they can be changed one at a time.
 
 Save a new drawing as a PNG with a transparent background, about 1200px wide, under the same name (for example `dolly/sleeping.png`); a PNG wins over the `.webp` beside it. Trim the empty space around the dog, or she will look smaller on the page. The height follows the drawing, so it is never stretched. The red bow is part of `gift-bow`, so draw it in.
+
+## Changing the hero
+
+Tapping the painting plays through four scenes: the church, the church gate, the bus and Burrows Lea, then back to the church. Each picture has three near-identical frames, `-0` to `-2`, shown in turn for 0.7 seconds each. Replace all three together, or the scene jumps between old and new. Where Dolly sits in each scene and how she moves are set in `heroScenes.ts`.

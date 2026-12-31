@@ -36,12 +36,22 @@ h2 { font: 400 clamp(58px, 12vw, 80px)/1.2 var(--script); text-align: center; ma
 .letters i:nth-child(4) { margin-left: .36em; }
 img.dolly { display: block; height: auto; }
 
-/* Hero: fills the screen, the painting with Dolly in front, then the names */
+/* Hero: fills the screen, the tappable painting, then the names */
 .page > .hero { text-align: center; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: max(40px, 7svh); padding-bottom: 0; }
-.scene { position: relative; width: min(100%, 680px, 47svh); margin: 0 auto clamp(40px, 6svh, 68px); }
-.church { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.scene .dolly { position: absolute; width: 25.8%; left: 37.3%; bottom: -1.4%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.scene .dolly canvas { display: block; width: 100%; height: auto; }
+.scene { position: relative; width: min(100%, 680px, 47svh); aspect-ratio: 1010 / 940; margin: 0 auto clamp(40px, 6svh, 68px); }
+/* Runs the full width of the page (heroScenes.ts), so things leave by the edge of the screen, not of the painting */
+.scene canvas { position: absolute; pointer-events: none; mix-blend-mode: multiply; mask-image: linear-gradient(transparent, #000 4%, #000 95%, transparent); }
+.tap { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 40px; background: none; cursor: pointer; z-index: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* A paw print that presses down now and then. It hides while anything is moving */
+.hint { position: absolute; right: 1%; bottom: -26px; display: flex; align-items: center; gap: 7px; font-size: 17px; font-style: italic; line-height: 1; color: var(--soft); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.hint img { width: 27px; height: 27px; rotate: -14deg; animation: press 4.2s steps(1) infinite; }
+.ready .hint { opacity: .85; transition: opacity .8s .5s; }
+.moving .hint { opacity: 0; transition: opacity .15s; }
+.moving .tap { cursor: default; }
+.tap:hover ~ .hint { color: var(--ink); }
+@keyframes press { 0% { transform: none; } 76% { transform: scale(.92); } 80% { transform: scale(.8); } 87% { transform: scale(.92); } 91% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hint img { animation: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .names { font-size: clamp(44px, 10vw, 76px); }
 .when { font-size: clamp(25px, 5.4vw, 38px); }
 .where { font-size: clamp(19px, 3.6vw, 24px); margin-top: 6px; }
