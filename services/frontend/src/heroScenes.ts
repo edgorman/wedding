@@ -13,6 +13,8 @@ type Scene = {
   at: Place
   dolly?: [left: number, bottom: number, width: number]
   says: string
+  /** Shown by the tap hint once the scene has arrived. */
+  caption?: string
   couple?: Couple
 }
 /** The bride and groom: a sheet of frames across, and which to show `i` steps after the scene arrived (-1 until it has). `clock` never stops. */
@@ -35,6 +37,7 @@ export const scenes: Scene[] = [
   {
     art: ['gate'],
     at: [0, 1],
+    caption: "St James' Church",
     dolly: [235, 843, 108],
     says: 'Dolly sitting in front of the church gate, with the bride and groom outside the church',
     couple: { frames: 3, at: [505, 625, 116], show: (_, flicker) => flicker },
@@ -42,6 +45,7 @@ export const scenes: Scene[] = [
   {
     art: ['road', 'bus'],
     at: [1, 1],
+    caption: 'En route to...',
     says: 'Dolly driving a red double-decker bus past the trees, with the bride and groom holding on at the back',
     // Four frames of the dress and veil in the wind.
     couple: { frames: 4, at: [139, 751, 170], show: (_, __, clock) => Math.floor(clock / 2) % 4 },
@@ -49,12 +53,13 @@ export const scenes: Scene[] = [
   {
     art: ['venue'],
     at: [2, 1],
+    caption: 'Burrows Lea',
     dolly: [488, 773, 58.5],
-    says: 'Dolly on the lawn at Burrows Lea, beside a marquee, with the groom spinning the bride',
+    says: 'Dolly on the lawn at Burrows Lea, beside a marquee, with the groom spinning the bride on the patio',
     // Frames: three with her hand held up, then a quarter turn each. She spins twice, then rests.
     couple: {
       frames: 7,
-      at: [370, 720, 80],
+      at: [318, 648, 80],
       show: (i, flicker) => {
         const t = i % (SPIN + 16)
         return i >= 0 && t < SPIN ? 3 + (Math.floor(t / 2) % 4) : flicker
