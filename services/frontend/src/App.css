@@ -84,7 +84,6 @@ img.dolly { display: block; height: auto; }
 .rsvp label, .rsvp legend { font-size: 21px; display: block; padding: 0; }
 .rsvp input:not([type=radio]) { display: block; width: 100%; font: inherit; font-size: 18px; color: inherit; background: transparent; border: 0; border-bottom: 2px dotted var(--ink); padding: 4px 0; }
 .rsvp fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.rsvp legend { margin-bottom: 6px; }
 .rsvp fieldset label { font-size: 18px; display: flex; align-items: center; gap: 8px; }
 .rsvp input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
 .cta { font: 400 22px var(--display); color: #fff; background: var(--accent); border: 1.5px solid var(--ink); border-radius: 30px 26px 32px 24px; padding: 10px 34px; justify-self: center; cursor: pointer; }

@@ -102,7 +102,7 @@ export function RsvpForm() {
             />
           </label>
           <fieldset>
-            <legend>{several ? 'Will they be there?' : 'Will you be there?'}</legend>
+            <legend className="sr">{several ? 'Will they be there?' : 'Will you be there?'}</legend>
             {(['yes', 'no'] as const).map((answer) => (
               <label key={answer}>
                 <input
