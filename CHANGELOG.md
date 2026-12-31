@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.5.0](https://github.com/edgorman/wedding/compare/v2.4.0...v2.5.0) (2026-12-31)
+
+
+### Features
+
+* tap the hero to follow Dolly from the church to Burrows Lea ([#82](https://github.com/edgorman/wedding/issues/82)) ([101706d](https://github.com/edgorman/wedding/commit/101706dcc10f4189ccff387b9d626083d06d4d30))
+
+
+### Bug Fixes
+
+* **ci:** download moon's plugins from their titon address ([#80](https://github.com/edgorman/wedding/issues/80)) ([5fe66c4](https://github.com/edgorman/wedding/commit/5fe66c45c139a9ee339216b590afbe8df6f3d6f4))
+
 ## [2.4.0](https://github.com/edgorman/wedding/compare/v2.3.0...v2.4.0) (2026-12-28)
 
 
