@@ -1,5 +1,4 @@
 import { type FormEvent, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { sendRsvp } from './lib/api'
 
 const MOST_GUESTS = 10
@@ -15,6 +14,7 @@ export function RsvpForm() {
   const nextId = useRef(1)
   const several = guests.length > 1
   const sending = state === 'sending'
+  const ready = guests.every((g) => g.name.trim() && g.attending)
 
   function add() {
     const guest = newGuest(nextId.current++)
@@ -35,18 +35,11 @@ export function RsvpForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // An unfinished answer may be on a hidden tab, so show it before saying what is missing.
-    const missing = [...event.currentTarget.querySelectorAll('input')].find((input) => !input.validity.valid)
-    if (missing) {
-      flushSync(() => setActive(Number(missing.closest<HTMLElement>('[data-guest]')!.dataset.guest)))
-      missing.reportValidity()
-      return
-    }
     setState('sending')
     let unsent = guests
     try {
       for (const { name, attending, dietary } of guests) {
-        await sendRsvp({ name, attending: attending === 'yes' ? 'yes' : 'no', dietary })
+        await sendRsvp({ name, attending: attending === 'yes' ? 'yes' : 'no', dietary: attending === 'yes' ? dietary : '' })
         unsent = unsent.slice(1)
       }
       setState('sent')
@@ -96,7 +89,7 @@ export function RsvpForm() {
         </ul>
       )}
       {guests.map((guest) => (
-        <div className="guest" key={guest.id} data-guest={guest.id} hidden={guest.id !== active}>
+        <div className="guest" key={guest.id} hidden={guest.id !== active}>
           <label>
             {several ? 'Their name' : 'Your name'}
             <input
@@ -123,10 +116,11 @@ export function RsvpForm() {
               </label>
             ))}
           </fieldset>
-          <label>
+          <label className={guest.attending === 'yes' ? undefined : 'off'}>
             Any allergies?
             <input
               className="food"
+              disabled={guest.attending !== 'yes'}
               value={guest.dietary}
               onChange={(e) => change(guest.id, { dietary: e.target.value })}
               maxLength={500}
@@ -135,7 +129,7 @@ export function RsvpForm() {
         </div>
       ))}
       <div className="send">
-        <button type="submit" className="cta" disabled={sending}>
+        <button type="submit" className="cta" disabled={sending || !ready}>
           {several ? 'Send RSVPs' : 'Send RSVP'}
         </button>
         {guests.length < MOST_GUESTS && (

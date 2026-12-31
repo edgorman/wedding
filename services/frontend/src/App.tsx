@@ -115,7 +115,6 @@ function App() {
             </span>
           </h2>
           <div className="reply">
-            <img className="dolly" src={art('dolly/peeking')} alt="Dolly peeking over the RSVP card" />
             <RsvpForm />
           </div>
         </section>
@@ -123,7 +122,6 @@ function App() {
         <section>
           <h2 className="sage">Gift list</h2>
           <GiftList />
-          <img className="dolly bowed" src={art('dolly/gift-bow')} alt="Dolly wearing a gift bow" />
         </section>
 
         <section>
@@ -137,7 +135,7 @@ function App() {
         </section>
 
         <footer className="end">
-          <h2 className="peach">We can&apos;t wait to see you.</h2>
+          <h2 className="peach">We can&apos;t wait to see you!</h2>
           <div className="woods">
             <img className="trees" src={art('footer/trees')} alt="" />
             <img className="dolly" src={art('dolly/sleeping')} alt="Dolly jumping for joy" />

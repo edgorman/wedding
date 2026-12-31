@@ -86,8 +86,17 @@ test('sends a guest\'s RSVP', async () => {
   const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }))
   vi.stubGlobal('fetch', fetchMock)
   render(<App />)
+  const send = screen.getByRole('button', { name: 'Send RSVP' })
+  const food = screen.getByRole('textbox', { name: 'Any allergies?' })
+  expect(send).toBeDisabled()
   fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ann Smith' } })
+  expect(send).toBeDisabled()
+  expect(food).toBeDisabled()
+  fireEvent.click(screen.getByRole('radio', { name: 'No, sorry' }))
+  expect(send).toBeEnabled()
+  expect(food).toBeDisabled()
   fireEvent.click(screen.getByRole('radio', { name: "Yes, I'll be there" }))
+  expect(food).toBeEnabled()
   fireEvent.change(screen.getByRole('textbox', { name: 'Any allergies?' }), { target: { value: 'Vegan' } })
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVP' }))
   expect(await screen.findByText("Thank you, we've got your answer.")).toBeInTheDocument()
@@ -116,11 +125,13 @@ test('sends answers for several people, and never leaves the form empty', async 
   type('Bo Smith')
   answer(/No, sorry/)
 
-  // Ann's answer is unfinished, so sending goes back to her tab.
-  fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
-  expect(screen.getByRole('textbox', { name: 'Their name' })).toHaveValue('Ann Smith')
-  expect(posts).toEqual([])
+  // Ann hasn't said whether she's coming, so nothing can be sent yet.
+  expect(screen.getByRole('button', { name: 'Send RSVPs' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Ann' }))
   answer(/Yes, they/)
+  // An allergy typed before changing to "no" isn't sent.
+  fireEvent.change(screen.getByRole('textbox', { name: 'Any allergies?' }), { target: { value: 'Nuts' } })
+  answer(/No, sorry/)
 
   for (let i = 0; i < 8; i++) add()
   expect(screen.queryByRole('button', { name: 'Add another person' })).not.toBeInTheDocument()
@@ -129,7 +140,7 @@ test('sends answers for several people, and never leaves the form empty', async 
   fireEvent.click(screen.getByRole('button', { name: 'Send RSVPs' }))
   expect(await screen.findByText("Thank you, we've got your answers.")).toBeInTheDocument()
   expect(posts).toEqual([
-    { name: 'Ann Smith', attending: 'yes', dietary: '' },
+    { name: 'Ann Smith', attending: 'no', dietary: '' },
     { name: 'Bo Smith', attending: 'no', dietary: '' },
   ])
   vi.unstubAllGlobals()

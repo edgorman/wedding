@@ -78,8 +78,7 @@ img.dolly { display: block; height: auto; }
 .cake { position: relative; display: inline-block; }
 .cake .dolly { position: absolute; left: calc(100% + 6px); bottom: .15em; width: 82px; }
 
-.reply { position: relative; max-width: 500px; margin: 84px auto 0; }
-.reply .dolly { position: absolute; width: 140px; right: 24px; bottom: 100%; margin-bottom: -14px; z-index: 1; }
+.reply { max-width: 500px; margin: 0 auto; }
 .rsvp { background: #fff; border: 1.5px solid var(--ink); border-radius: 3px 8px 4px 7px; padding: 30px 24px; display: grid; gap: 22px; box-shadow: 9px 10px 0 rgba(122, 178, 214, .28); }
 .rsvp label, .rsvp legend { font-size: 21px; display: block; padding: 0; }
 .rsvp input:not([type=radio]) { display: block; width: 100%; font: inherit; font-size: 18px; color: inherit; background: transparent; border: 0; border-bottom: 2px dotted var(--ink); padding: 4px 0; }
@@ -89,9 +88,11 @@ img.dolly { display: block; height: auto; }
 .rsvp input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
 .cta { font: 400 22px var(--display); color: #fff; background: var(--accent); border: 1.5px solid var(--ink); border-radius: 30px 26px 32px 24px; padding: 10px 34px; justify-self: center; cursor: pointer; }
 button.cta:disabled { opacity: .5; cursor: default; }
+.send button[type=submit]:disabled { background: #6f6c69; }
 div.rsvp { justify-items: center; text-align: center; }
 .guest { display: grid; gap: 22px; }
 .guest[hidden] { display: none; }
+.guest .off { opacity: .4; }
 /* Keeps each line close under its label, with the space after it. */
 .guest input:not([type=radio]) { line-height: 1.1; padding: 0 0 2px; margin-bottom: 10px; }
 .guest input.food:not([type=radio]) { font-size: 17px; margin-top: 10px; }
@@ -128,7 +129,6 @@ div.rsvp { justify-items: center; text-align: center; }
 .claim textarea { display: block; width: 100%; font: inherit; color: inherit; border: 0; border-bottom: 2px dotted var(--ink); background: transparent; padding: 4px 0; resize: vertical; }
 .claim input { display: block; width: 100%; font: inherit; border: 0; border-bottom: 2px dotted var(--ink); background: transparent; padding: 4px 0; }
 .link { margin-top: 12px; border: 0; background: none; font: 17px var(--display); text-decoration: underline; color: var(--ink); cursor: pointer; }
-.bowed { width: 180px; margin: 30px auto 0; }
 
 :focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
 
