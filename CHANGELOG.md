@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.6.0](https://github.com/edgorman/wedding/compare/v2.5.0...v2.6.0) (2026-12-31)
+
+
+### Features
+
+* add the bride and groom to the hero scenes ([#84](https://github.com/edgorman/wedding/issues/84)) ([716624e](https://github.com/edgorman/wedding/commit/716624e116d0bcb04a9bbbd455d5de5c9ed62ab4))
+* caption the hero scenes and widen the Burrows Lea marquee ([#87](https://github.com/edgorman/wedding/issues/87)) ([d43b47d](https://github.com/edgorman/wedding/commit/d43b47d2e6830c5812486156674bf58434731020))
+* tidy the RSVP form, drop two Dollys and end on an exclamation mark ([#83](https://github.com/edgorman/wedding/issues/83)) ([463af7d](https://github.com/edgorman/wedding/commit/463af7df9cd8a0595442898edd422980e3559b34))
+
+
+### Bug Fixes
+
+* move Dolly forwards on the bus and make her smaller at Burrows Lea ([#86](https://github.com/edgorman/wedding/issues/86)) ([ed3c568](https://github.com/edgorman/wedding/commit/ed3c5687e5aa77f9acba889c78262d8595405775))
+
 ## [2.5.0](https://github.com/edgorman/wedding/compare/v2.4.0...v2.5.0) (2026-12-31)
 
 
