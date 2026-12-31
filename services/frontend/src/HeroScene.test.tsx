@@ -35,7 +35,7 @@ test('each tap shows the next scene, and the last leads back to the church', asy
   render(<HeroScene />)
   await later(1500) // Dolly says hello
   expect(showing()).toBe(0)
-  const captions = ['', "St James' Church", 'Enroute to...', 'Burrows Lea']
+  const captions = ['', "St James' Church", 'En route to...', 'Burrows Lea']
   for (const next of [1, 2, 3, 0]) {
     fireEvent.click(button())
     await later(8000)

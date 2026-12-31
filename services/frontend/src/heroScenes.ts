@@ -45,7 +45,7 @@ export const scenes: Scene[] = [
   {
     art: ['road', 'bus'],
     at: [1, 1],
-    caption: 'Enroute to...',
+    caption: 'En route to...',
     says: 'Dolly driving a red double-decker bus past the trees, with the bride and groom holding on at the back',
     // Four frames of the dress and veil in the wind.
     couple: { frames: 4, at: [139, 751, 170], show: (_, __, clock) => Math.floor(clock / 2) % 4 },
