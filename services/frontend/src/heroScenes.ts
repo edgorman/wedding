@@ -35,8 +35,8 @@ export const scenes: Scene[] = [
   {
     art: ['gate'],
     at: [0, 1],
-    dolly: [235, 781, 100],
-    says: 'Dolly sitting in the church gate, with the bride and groom outside the church',
+    dolly: [235, 843, 108],
+    says: 'Dolly sitting in front of the church gate, with the bride and groom outside the church',
     couple: { frames: 3, at: [505, 625, 116], show: (_, flicker) => flicker },
   },
   {
@@ -74,19 +74,11 @@ export const pictures = [...FIRST, ...REST]
 type Pose = [drawing: string, x: number, y: number, width: number]
 const gettingUp: Pose[] = [
   // turned side-on
-  ['up-0', 215, 784, 146],
-  ['up-0', 215, 784, 146],
+  ['up-0', 213, 846, 158],
+  ['up-0', 213, 846, 158],
   // on her feet
-  ['up-1', 216, 786, 147],
-  ['up-1', 216, 789, 147],
-  // trotting down out of the gate to the lane
-  ['run-2', 217, 796, 149],
-  ['up-1', 218, 804, 150],
-  ['run-2', 220, 813, 152],
-  ['up-1', 222, 822, 153],
-  ['run-2', 224, 831, 155],
-  ['up-1', 226, 839, 157],
-  ['up-1', 227, 846, 158],
+  ['up-1', 220, 846, 158],
+  ['up-1', 224, 846, 158],
   // pushing off to the right
   ['up-2', 240, 846, 158],
   ['up-2', 252, 844, 158],
@@ -227,7 +219,7 @@ export function startHero({ canvas, box, url, onScene, onMoving, onReady }: Hero
         shown.cam = [0, ease(part(i, BARK))]
       },
     },
-    // Gate: a bark, down to the lane and off to the right; the view follows as she reaches the edge.
+    // Gate: a bark, up on her feet and off to the right; the view follows as she reaches the edge.
     {
       steps: UP + 27,
       at: (i) => {
