@@ -70,3 +70,14 @@ test('with reduced motion a tap changes the scene at once', async () => {
   fireEvent.click(button())
   expect(showing()).toBe(1)
 })
+
+test('the couple only ever show a frame that is on their sheet', () => {
+  for (const { couple } of scenes) {
+    if (!couple) continue
+    for (let i = -1; i < 200; i++) {
+      const frame = couple.show(i, (i + 1) % 3, i + 1)
+      expect(frame).toBeGreaterThanOrEqual(0)
+      expect(frame).toBeLessThan(couple.frames)
+    }
+  }
+})
