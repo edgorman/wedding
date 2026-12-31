@@ -41,6 +41,7 @@ export function HeroScene() {
         {tapped && scenes[scene].says}
       </span>
       <span className="hint" aria-hidden="true">
+        <span className="caption">{scenes[scene].caption}</span>
         <img src={art('paws/paw-0')} alt="" />
         tap
       </span>
